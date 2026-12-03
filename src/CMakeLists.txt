@@ -2,7 +2,10 @@ qt_add_executable(xg-operatoreditor
     main.cpp
     xg-operatoreditor.ui
     xg-operatoreditor.cpp
-    LogicParts/jsonio.cpp
+    LogicParts_src/editArea.cpp
+    LogicParts_src/editArea_UI.cpp
+    LogicParts_src/jsonUtils_src/jsonio.cpp
+    LogicParts_src/jsonUtils_src/jsontree_UI.cpp
 )
 
 # Make the project's include/ directory available to this target.

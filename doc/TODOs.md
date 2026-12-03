@@ -1,27 +1,58 @@
 # TODO
 ## 计划
+### 图例
+
+- [ ] 处于规划阶段
+- [ ] ==正在进行中==
+	- [x] ~~子项目不完全结束~~
+	- [ ] ==父项目也会被标记为正在进行中==
+- [x] ~~完结撒花~~
+
+### 正式TODOs
+可以参考本手写文件
+![手写文件](/home/nozmot/projects/QT-projects/XG-OperatorEditor/DesignMaterials/handWritingProjectStructure.png)
+感谢群友的指导
+![指导](/home/nozmot/projects/QT-projects/XG-OperatorEditor/DesignMaterials/1795620658586.png)
 - [ ] 前置工作
-	- [x] 写一份标准 json 确定文档处理标准
-		- 不能详细，至少最后一个类必须用自己开发的编辑器包进去
-	- [x] 确定大致架构，并提前连接可能用到的库
+	- [x] ~~写一份标准 json 确定文档处理标准~~
+		- [x] ~~大致标准~~
+		- [x] ~~机器友好标准~~
+		可以参考酒馆世界书的组织格式
+		不能详细，至少最后一个类必须用自己开发的编辑器包进去
+	- [x] ~~确定大致架构，并提前连接可能用到的库~~
 	- [ ] *（可选）把仓库丢到GitHub开源，方便大家跟踪开发状况*
-	- [ ] 确定要实现哪部分逻辑并用头文件的形式保存下来
-		- jsonio -- Json读写处理，使用**Qt**的json库
-			- **Input** 递归只读读取
-			- **Output** 递归写入
-		- jsonPacking -- Json 编辑包装类
-		- 
+	- [x] ~~确定要实现哪部分逻辑并用头文件的形式保存下来~~
+		- [x] ~~jsonio -- Json读写处理，使用**Qt**的json库~~
+		- [x] ~~jsonPacking -- Json 编辑包装类~~
+		这一项可以为之后进行世界卡导出铺路
 	- [ ] 学习相关基本理论
 		- [ ] Qjson*
 		- [x] QFile
+		- [ ] QSaveFile
 		- [ ] QDir
+		- [x] QTreeView
+			- [x] QStantardItemModel
+<!-- 			 NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
 - [ ] 开发过程
 	- [ ] 处理Json类包装问题，这也是之后允许用户添加自定义类/模板的关键，我只需要保证一个声明类
 	- [ ] 保证基本功能正常运行
-		- [ ] Json文档的保存与读取
+		- [ ] Json文档的IO
 			- [x] 硬编码功能验证
-			- [ ] 对象树递归
-			- [ ] 自由选择路径 IO
+			- [ ] ==**Input** 递归只读读取==
+				- [x] 遍历读取，获取整体结构
+				- [ ] *（可选）目前构造路径的方式太麻烦了，有没有什么法子简化一下路径增删改*
+				- [x] 指定读取，获取某一条目
+				- [x] 基本完成，但是还有错误检查机制需要做。利用好 Json 的键都是字符串的特性
+				- [x] 对象树递归
+				- [x] 访问路径下面的条目，比如一个档案文本和标题甚至单独把数组拉出来
+			- [ ] ==**Output** 递归写入==
+				- [ ] 创建模板条目，为调用 `create*` 系列函数做准备 请翻看 **存档->模板** 条目段获取细节
+				- [ ] 怎么保存，保存的逻辑该怎么设计
+			- [ ] 最后，把 `JsonIO` 同 `xg-operatoreditor` 类联系起来
+			但是怎么联系呢？难不成要把 [jsonio](/home/nozmot/projects/QT-projects/XG-OperatorEditor/include/LogicParts/jsonUtils/jsonio.hpp) 中的所有函数全部包装成类函数吗？
+			还真不一定，因为 json 工具函数全都是随意调用的函数，只是被命名空间包裹起来了，我完全可以只在主类中开门调用这些不能直接 connect 掉的函数，
+			对于 `QTreeView` 也是同理，后端处理数据（比如 goJson 函数拿原始路径， StandardItemModel 处理建树），前端用来展示
+			
 	- [ ] *(上一条完成后)* 完善错误兜底机制
 		- [ ] 设置严格模式：（默认**不开启**），我需要对我的模板负责
 			- [ ] 完全严格：只能在给定的框架里撰写，禁止增删对象
@@ -29,12 +60,19 @@
 		- [ ] 允许用户无视错误直接读取（弹窗通知并弹出一个有颜色的横幅提醒用户）
 		理论上应该也能正常读取，因为本质就是Json编辑器，所谓的类型安全检查只是保证确确实实是我这个编辑器生成的，我也可以一个模板提供多个版本（比如其他UP开发的干员编辑器格式，前提是人家愿意把存档规范开放出来，要不然我也只能瞎猜，这也是为什么我不用二进制保存格式，最烦加密存储了）
 		- [ ] 能不能正确读取（正确读取包括无视错误）
-			- [ ] 硬编码功能验证
+			- [x] 硬编码功能验证
+			- [ ] 无视错误
 		- [ ] 能不能正常保存（正确保存包括无视错误）
 			- [ ] 硬编码功能验证
-	- [ ] *（上面都完事了再来）* UI
-		- [ ] 把递归读取的对象名称直接丢到 `treeView`
-		- [ ] 右面的 `scroolArea` 应该是编辑本对象中其它 **非对象** 的内容（除被明确指定要编辑的），请看演示
+			- [ ] 无视错误
+	- [ ] UI核心控件与后台逻辑交互
+		- [ ] 文档的快捷开启（似乎需要处理命令行参数）
+		- [ ] 文档的内容删改
+		- [ ] 一键保存
+	- [ ] *（上面都完事了再来）* UI打磨
+		- [ ] *左边结构树*：把递归读取的对象名称送给 `treeView`
+		- [ ] *右边编辑器*：根据原定设计把每一个页面该怎么显示都做好
+		*具体细节请看尾部* ***UI设计*** *部分*
 ```text
 treeView					|scroolArea
 .root						|干员名称：|comboBox选择语言| __QLineEdit__
@@ -47,7 +85,18 @@ treeView					|scroolArea
 							|
 							|
 ```
+		这样做文件可读性更好，但是我作为开发者就要吃大便了，因为要不停拆 `QJsonValue` 再 `toT()` 
+		- [x] 或者根据下面的问题，重新修改文件规范
+		这样就有一个问题：人是活的，人知道什么类该在哪里编辑，什么类不该，人能一眼看出哪个类大，哪个类小，马上就知道哪个用 comboBox 放在一页，哪个不应该。
+		所以为了减低机器识别压力，可以这么处理规范。
+		- ~~每一页 ScrooArea 的对象递归深度为*0*，也就是本对象中所有要在一页中编辑的内容均**不是子对象**，如果要想编辑分层内容，比如 `root::operator::code::<langrage>`，则 code 应该是数组，而并非对象，可读性由C++代码中的枚举进行保证，也就是 [sheets.hpp](../include/LogicParts/sheets.hpp) ~~
+		- ~~ 如果是子对象，那么就丢到对象树中让用户跳转~~
+		- 这段内容过时了
+		> 写到这里的时候模板文件应该改了
 			
+		- [ ] 允许长文本编辑区改文字大小，不然高分屏用户就得拿显微镜写文档了
+		- [ ] 转成代码写入UI吧，终于意识到 Designer 不灵活的问题了
+		
 - [ ] 关键工作
 	- [ ] 
 		妈的赶紧装一个 `MinGW` 这个程序是要给Windows用户用的
@@ -60,6 +109,7 @@ treeView					|scroolArea
 	- [ ] 自测一遍，将自己的自设写进去
 	- [ ] 找喜欢写文字的人做测试（我有这个用户群体），必须听取反馈
 - [ ] 后续展望
+	- [ ] 提供多文件编辑功能，类似 Kate
 	- [ ] 提供更多模板
 	- [ ] 加入网络IO
 	↓
@@ -75,6 +125,7 @@ treeView					|scroolArea
 ## 自定义的文档规范
 
 标准Json不支持注释，所以这里连带着注释先复制一份，爆红是正常的
+### 初版
 
 ```json
 {
@@ -120,7 +171,7 @@ treeView					|scroolArea
 			"health" : {		//体检：这部分包含混合类型的数据
 				"isAffected" : true,	//是否感染者？
 				"mergeRate" : 0,		//体细胞与源石融合度
-				"isCRYstalized" : false,//是否有体表源石结晶，为什么条目名称的 "cry" 被单独提出来大写？
+				"isCRYstalized" : false,//是否有体表源石结晶，"cry" 被单独提出来大写是小巧思 // cry v.哭 -> 表示矿石病给感染者带来了痛苦，正巧 "结晶化" 一词中包含 "cry" 字段
 				"CRYstalizition" : 0.13,//血液源石结晶密度
 				"examGrade" : {				//综合体检测试
 					"physicStrength" : 2,		//物理强度
@@ -179,3 +230,226 @@ treeView					|scroolArea
 }
 
 ```
+
+### 修改后的文件规范
+我参考了一下酒馆世界书的json文档格式，发现数组很适合大量Json对象的写入，这些Json对象都有 *量大、顺序敏感（由用户自定义顺序）、对象本身的名称不重要* 的特点，
+而且，尤其是数组 **顺序敏感** 的特性，可以在一定程度上解决“无法排序”的问题
+所以
+**不应该放弃使用数组，而应积极采用数组**
+
+修改后的规范在下面
+```json
+{
+	"declaration" : {
+		"_meta" : {
+			"isDisplay" : false,
+			"writingPolicy" : 0
+		},
+		"isFor_XG-editor" : true,
+		"templateType" : "ARKNIGHTS",
+		"schemaVersion" : 1,
+		"templateVersion" : "0.0.1",
+		"author" : "Xgang",
+		"link" : "https://xgang-the-reboot.top"
+	},
+	"operator" : {
+		"_meta" : {
+			"isDisplay" : true,
+			"writingPolicy" : 1
+		},
+		"level" : 6,
+		"name" : {
+			"_meta" : {
+				"isDisplay" : true,
+				"writingPolicy" : 2
+			},
+			"cn" : "纳兹莫特",
+			"en" : "Nozmot",
+			"jp" : null
+		},
+		"code" : {
+			"_meta" : {
+				"isDisplay" : true,
+				"writingPolicy" : 2
+			},
+			"cn" : "纳兹莫特",
+			"en" : "Nozmot",
+			"jp" : null
+		},
+		"sex" : "男",
+		"fightingExp" : null,
+		"born" : null,
+		"form" : "拉特兰",
+		"belongTo" : "拉特兰",
+		"race" : "萨卡兹",
+		"height" : 179,
+		"birthday" : {
+			"_meta" : {
+				"isDisplay" : true,
+				"writingPolicy" : 1
+			},
+			"year" : 1100,
+			"month" : 3,
+			"day" : 23
+		},
+		"archive" : {
+			"_meta" : {
+				"isDisplay" : true,
+				"writingPolicy" : 2
+			},
+			"health" : {
+				"_meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"isAffected" : true,
+				"mergeRate" : 0,
+				"isCRYstalized" : false,
+				"CRYstalizition" : 0.13,
+				"examGrade" : {
+					"_meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 1
+					},
+					"physicStrength" : 2,
+					"flexible" : 2,
+					"physicTolerance" : 1,
+					"tacticalPlanning" : 0,
+					"tacticalSkill" : 0,
+					"originiumTolerance" : 4
+					}
+				},
+			"materials" : {
+				"_meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"main" : {
+					"_meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 2
+					},
+					"contents" : [
+					{
+						"_meta" : {
+							"isDisplay" : true,
+							"writingPolicy" : 1
+						},
+						"title" : "信赖 25" ,
+						"text" : "正文在这里",
+						"isEnable" : true
+					},
+					{
+						"_meta" : {
+							"isDisplay" : true,
+							"writingPolicy" : 1
+						},
+						"title" : "信赖 阿达希尔",
+						"text" : "正文在这里",
+						"isEnable" : true
+					}
+					]
+				},
+				"secrets" : {
+					"_meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 2
+					},
+					"contents" : [
+						{
+						"_meta" : {
+							"isDisplay" : true,
+							"writingPolicy" : 1
+							},
+						"Title" : "他的第一把铳",
+						"text" : "按照律法，每一位拉特兰公民成年后均可领取属于他们自己的铳，而荣获此荣誉的人……\n通常是萨科塔\n",
+						"isEnable" : true
+						}
+					]
+				}
+			},
+			"voices" : {
+				"_meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 2
+				},
+				"contents" : [
+					{
+					"_meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 1
+					},
+					"title" : "标题",
+					"text" : "明日方舟"
+					},
+					{
+					"_meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 1
+						},
+					"title" : "问候",
+					"text" : "早啊博士！唔……没什么要说的了……"
+					}
+				]
+			}
+		}
+	}
+}
+
+
+```
+
+## 模板条目
+这些条目都是通用模板，包裹在对应的命名空间中，需要用到时直接 `createT()` ，
+调用的时候调用对象插入（然后把旧的 ~~放到转转回收~~ 释放）
+但是具体不想怎么插入，想这些模板结构
+### AK 明日方舟模板 
+**新的 信赖档案条目/密录档案条目/语音档案条目**
+全都用这一套模板
+```json
+{
+"_meta" : {
+	"isDisplay" : true,
+	"writingPolicy" : 1
+},
+"title" : "标题",
+"text" : "明日方舟"
+}
+```
+所以根据 `QJsonObject` 的构造函数规范，需要这样一个代码
+```cpp
+QJsonObject createArchiveItem(){
+	QJsonObject metaInfo{
+	 {"isDisplay",true},
+	 {"writingPolicy",int(JsonIO::WritingPolicy::fixed)}
+ };
+	QJsonObject templateArchiveItem_AK{
+	 //其实把这两个的值设置成空也行
+	 {"title",QStringLiteral("请输入标题文本")},
+	 {"text",QStringLiteral("请输入正文文本")}
+ };
+	//然后……进行插入，修改原始对象
+
+	templateArchiveItem_AK.insert("_meta",metaInfo);
+	return templateArchiveItem_AK;
+  }
+```
+这还只是创建了一个模板对象，还得插入到预定位置。
+我觉得这样还是不够灵活，再造一个直接把对象添加到对应数组后头的函数
+```cpp
+bool appendArchiveItem(JsonPath targetLocation){
+	targetArray
+	getAt(targetLocation,targetArray);
+	targetArray.aappend(createArchiveItem());
+	return true;
+}
+```
+这个函数只是原理展示，真要写上去那肯定比这个复杂。
+以及目前 `getAt` 函数行为和 `createArchiveItem` 不一样，我在想要不要把 `getAt` 改成返回 QJsonValue ，错误信息丢给 errHandler
+
+## UI 设计
+大致和这个图片展示的一样
+![手写程序结构](/home/nozmot/projects/QT-projects/XG-OperatorEditor/DesignMaterials/handWritingProjectStructure.png)
+这里用控件设计器简单做一做
+发现表单布局空间很适合我目前的主编辑区域布局
+![就是这个](/home/nozmot/图片/屏幕截图/截图_26-12-03_1.png)
