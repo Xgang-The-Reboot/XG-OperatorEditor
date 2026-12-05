@@ -1,35 +1,27 @@
 #include "xg-operatoreditor.hpp"
 #include <QApplication>
 
+#include "LogicParts/templates.hpp"
 #include "LogicParts/jsonUtils/jsonio.hpp"
 #include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
-//调试期间用模板文件
 
 int main(int argc, char *argv[])
 {
     QApplication app(argc, argv);
     XG_OperatorEditor MainEditorWindow;
     
-    JsonIO::GetErrs errHandler;
-    QJsonObject rootObj;
-    JsonIO::loadJson(path_AK::ExampleFilePath, rootObj);
-    JsonIO::refreshFileStruct(rootObj);
-    
-    QJsonValue operatorBasicInfo;
-    if (!JsonIO::getAt(
-		rootObj
-	  , path_AK::archiveBasic
-	  , operatorBasicInfo
-	  , path_AK::archiveBasic.size()
-	  , &errHandler)
-	  ){
-		qDebug() << "出错了！错误码是" <<  int(errHandler);
-	}else{
-		qDebug() << "成功访问！作为测试，获取到的干员名称是" <<  operatorBasicInfo.toObject()
-												.value("name").toObject()
-												.value("cn").toString() ; 
+	auto testingDelete = templates_AK::path::archiveVoice;     // 删除的话麻烦在需要手动添一个节点，不过不是什么麻烦事，接下来就是进行类包装，这一部分自动进行
+	testingDelete.append(JsonIO::PathNode::fromIndex(0));
+	
+	JsonIO::Docs nozmot(templates_AK::path::EXAMPLE_FILE);
+	if(nozmot.isOK){
+		qDebug() << "文件是正常的";
 	}
-	// 把前置的活都干完之后再显示界面
+	auto nozmotBasicInfo = nozmot.get(templates_AK::path::archiveBasic).value.toObject();
+	qDebug() << nozmotBasicInfo.value("name").toObject()
+   .value("cn").toString();
+	nozmot.remove(testingDelete);
+	nozmot.saveTo("/home/nozmot/projects/QT-projects/XG-OperatorEditor/ExampleSave.json");
     MainEditorWindow.show();
     return app.exec();
 }

@@ -1,7 +1,6 @@
 #pragma once
 
 #include "jsonStatus.hpp"
-#include "LogicParts/sheets.hpp"
 
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -14,6 +13,7 @@
 // 目前这个类里的函数都不能被主类连接上，是不是要把这些函数全都包裹在一个类里？再让主类(xg_operatoreditor)持有？
 namespace JsonIO {
 
+// ------------------------------------------------------------路径节点 BEGIN
 struct PathNode                                             // segment 这个单词我比较陌生，改成 Node
 {
 public:
@@ -31,34 +31,63 @@ public:
 };
 using JsonPath = QList<PathNode>;                            // 让 JsonPath 成为一个类型别名，
 using  JsonPathSheet = QList<JsonPath>;                     // 这个是存储路径的表
+// ------------------------------------------------------------路径节点 END
+
+QJsonValue load(const QString& filePath, Responses* responseCode = nullptr);
+
+bool saveTo ( const QString& filePath, const QJsonObject& saveRootObj, Responses* responseCode = nullptr );
 
 
-// 这个函数只管加载文件，最后会吐出来一个 QJsonObject，也就是 ↓ 这个
-bool loadJson(const QString& filePath, QJsonObject& rootObj, QString* error = nullptr);
-// 				一个只读的路径 ^^^^^^^^^	要拿出来一个根对象		如果报错就传报错信息  ^^^^^^
+// 把 goJson 函数打包成一个最少只需要一个 根对象 参数的刷新原始数据函数，
+JsonPathSheet refreshRawData(
+	const QJsonValue& rootV
+  , Responses* err = nullptr
+  );
 
-// 发现了 QSaveFile 类，考虑到安全性，我觉得可以试试用 QSaveFile 来重写这个函数
-// 这个函数只管保存文件，所以传进去的根对象只读
-bool saveJson(const QString& filePath, const QJsonObject& saveRootObj, QString* error = nullptr);
-bool isXG_EditorFile(QJsonObject rootObj);
+QJsonValue valueAt(
+	  const QJsonValue& srcValue
+	, const JsonPath& location
+	, Responses* err = nullptr
+  );
 
-// 这个函数是 MVC 系统中从源文件拿取索引的，
-// 根据 MVC 系统的结构设计，UI **不能** 直接从 Json 文档中拿数据，
-// 得建立一个 Model 从这个模型里拿数据。
-// 而 goJson 函数就是访问原始文档拿数据
-bool goJson(const QJsonValue& rootV,JsonPath& nowPath, JsonPathSheet& pathSheet, int depth = 0);
-// 把上面的 goJson 函数打包成一个最少只需要一个 根对象 参数的刷新文件结构函数，
-// 该函数的主要作用是把创建空路径和路径表的工作放到里面了。既能避免 goJson 函数中不必要的每次创建，
-// 也能尽量保证语义简洁和明确
-JsonPathSheet refreshFileStruct(const QJsonValue& rootV, GetErrs* err = nullptr);
+// 为什么明明有引用我却还使用指针？
+// 因为 nullptr 确实好用，不关心错误状态码直接送你个空指针就完事了
+// 讲真的，错误码机制确实好用，灵活了好多，bool 简单但是只有真假两种可能，一旦系统复杂起来 bool 就会比较吃力，
+// 错误码机制只要数字是整形支持范围里的就能直接定义
+QJsonValue creatAt(const QJsonObject& rootObj, const JsonPath& path
+  , const QString& newKey, const QJsonValue& newValue
+  , Responses* responseCode = nullptr);
+  
+QJsonValue removeAt(
+	const QJsonValue& srcValue
+  ,const JsonPath& location
+  ,Responses* responseCode=nullptr);
 
-// 这个目前太高级，先显式传参看看实现，同时 bool 上下限比较广泛，简单实现先用 bool
-bool getAt(const QJsonValue& srcValue
-  , const JsonPath& location
-  , QJsonValue& receiver
-  , const int maxDepth	                  // 任意给定原则：路径深度在没确定前是任意的，但是一旦给了，在一定条件下就不能再变
-  , GetErrs* err = nullptr
-  , int depth=0);
+  
+class Docs {
 
-
+public:
+	struct dataSet{
+		QJsonValue value = QJsonValue::Undefined;
+		Responses resposeCode = Responses::Undefined;
+		// 两个默认值都是未定义，这样要是发现哪里出现了未定义，就知道
+		// 不是状态码没传进去，就是左耳进右耳出了
+	};
+	
+public:
+	explicit Docs(const QString& filePath);
+	void setRoot(const QString& filePath);                     // 这个函数的作用和构造函数一样，只不过是能随时用的
+	
+	dataSet get(const JsonPath& location);
+	dataSet add(const QString& whatName, const QJsonValue& whatValue, const JsonPath& toWhere);
+	dataSet remove ( const JsonPath& what );
+	dataSet replace(const QJsonValue& whatValue, const JsonPath& toWhere);
+	bool saveTo(const QString& filePath);
+	
+	bool isOK = true;                                          // 这个健康状态得公开
+private:
+	
+	QJsonObject rootObj;
+};
 }                                                           // 命名空间结束标志
+

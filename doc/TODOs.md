@@ -28,17 +28,17 @@
 	- [ ] 学习相关基本理论
 		- [ ] Qjson*
 		- [x] QFile
-		- [ ] QSaveFile
+		- [x] QSaveFile
 		- [ ] QDir
-		- [x] QTreeView
-			- [x] QStantardItemModel
+		- [ ] QTreeView
+			- [ ] QStantardItemModel
 <!-- 			 NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
 - [ ] 开发过程
 	- [ ] 处理Json类包装问题，这也是之后允许用户添加自定义类/模板的关键，我只需要保证一个声明类
 	- [ ] 保证基本功能正常运行
 		- [ ] Json文档的IO
 			- [x] 硬编码功能验证
-			- [ ] ==**Input** 递归只读读取==
+			- [x] ==**Input** 递归只读读取==
 				- [x] 遍历读取，获取整体结构
 				- [ ] *（可选）目前构造路径的方式太麻烦了，有没有什么法子简化一下路径增删改*
 				- [x] 指定读取，获取某一条目
@@ -46,13 +46,15 @@
 				- [x] 对象树递归
 				- [x] 访问路径下面的条目，比如一个档案文本和标题甚至单独把数组拉出来
 			- [ ] ==**Output** 递归写入==
-				- [ ] 创建模板条目，为调用 `create*` 系列函数做准备 请翻看 **存档->模板** 条目段获取细节
-				- [ ] 怎么保存，保存的逻辑该怎么设计
+				- [x] 创建模板条目，为调用 `create*` 系列函数做准备 请翻看 **存档->模板** 条目段获取细节
+				- [x] 怎么保存，保存的逻辑该怎么设计
+				- [x] 增添某一个值
+				- [x] **删除某一个值** 值得庆祝，这是第一个我自己调试发现问题并解决掉的函数
 			- [ ] 最后，把 `JsonIO` 同 `xg-operatoreditor` 类联系起来
 			但是怎么联系呢？难不成要把 [jsonio](/home/nozmot/projects/QT-projects/XG-OperatorEditor/include/LogicParts/jsonUtils/jsonio.hpp) 中的所有函数全部包装成类函数吗？
 			还真不一定，因为 json 工具函数全都是随意调用的函数，只是被命名空间包裹起来了，我完全可以只在主类中开门调用这些不能直接 connect 掉的函数，
 			对于 `QTreeView` 也是同理，后端处理数据（比如 goJson 函数拿原始路径， StandardItemModel 处理建树），前端用来展示
-			
+			- [ ] 或者自成一派叫 `Docs`
 	- [ ] *(上一条完成后)* 完善错误兜底机制
 		- [ ] 设置严格模式：（默认**不开启**），我需要对我的模板负责
 			- [ ] 完全严格：只能在给定的框架里撰写，禁止增删对象
@@ -63,8 +65,10 @@
 			- [x] 硬编码功能验证
 			- [ ] 无视错误
 		- [ ] 能不能正常保存（正确保存包括无视错误）
-			- [ ] 硬编码功能验证
+			- [x] 硬编码功能验证
 			- [ ] 无视错误
+		- [ ] 完善报错机制
+			- 目前有两个选择，一个是状态码机制，另一个是布尔返回值机制，我现在是两个都有，目前正在侧重于状态码机制
 	- [ ] UI核心控件与后台逻辑交互
 		- [ ] 文档的快捷开启（似乎需要处理命令行参数）
 		- [ ] 文档的内容删改
@@ -89,7 +93,7 @@ treeView					|scroolArea
 		- [x] 或者根据下面的问题，重新修改文件规范
 		这样就有一个问题：人是活的，人知道什么类该在哪里编辑，什么类不该，人能一眼看出哪个类大，哪个类小，马上就知道哪个用 comboBox 放在一页，哪个不应该。
 		所以为了减低机器识别压力，可以这么处理规范。
-		- ~~每一页 ScrooArea 的对象递归深度为*0*，也就是本对象中所有要在一页中编辑的内容均**不是子对象**，如果要想编辑分层内容，比如 `root::operator::code::<langrage>`，则 code 应该是数组，而并非对象，可读性由C++代码中的枚举进行保证，也就是 [sheets.hpp](../include/LogicParts/sheets.hpp) ~~
+		- ~~每一页 ScrooArea 的对象递归深度为*0*，也就是本对象中所有要在一页中编辑的内容均**不是子对象**，如果要想编辑分层内容，比如 `root::operator::code::<langrage>`，则 code 应该是数组，而并非对象，可读性由C++代码中的枚举进行保证，也就是 [templates.hpp](../include/LogicParts/templates.hpp) ~~
 		- ~~ 如果是子对象，那么就丢到对象树中让用户跳转~~
 		- 这段内容过时了
 		> 写到这里的时候模板文件应该改了
@@ -447,9 +451,88 @@ bool appendArchiveItem(JsonPath targetLocation){
 这个函数只是原理展示，真要写上去那肯定比这个复杂。
 以及目前 `getAt` 函数行为和 `createArchiveItem` 不一样，我在想要不要把 `getAt` 改成返回 QJsonValue ，错误信息丢给 errHandler
 
+## 删除某一个条目
+现在的材料是：
+- 路径起点 `rootObject`
+- 一个元素位置 `location` 比如我想删掉 `{K"operator",K"archive",K"voices",I(1)}`（K=`key`；I=`Index`）
+这样的话删除某一个值就是到达对应的父节点然后执行删除操作
+调用 对象：`.remove(key)` 和 数组：`.remove(index)` 方法
+那我就需要获取 `{K"operator",K"archive",K"voices"}` 并执行 `.remove(1)` 的操作
+看起来很简单不是吗？背后可都是和大肥鏖战出来的基础，核心的递归思想我到现在仍然没有完全搞懂
+
+伪代码设计：
+```cpp
+//该函数是基础函数，不建议直接对外使用，五个参数谁tm记得住
+QJsonValue removeAt(
+	const QJsonValue srcValue
+	,const JsonPath location
+	,Responses* responseCode=nullptr
+	, int maxDepth, int depth=0)
+{
+	如果 depth = maxDepth-1	//也就是到达父对象
+		判断 srcValue 的类型
+		是对象？
+			转成 srcObj
+			如果 要删除的项目 存在于 srcObj 中
+				删除 path.last().key 键值对
+				把 srcObj 送给 replaceAt 并 return
+			否则 
+				报错 给 responseCode
+				状态码是 404 不存在
+				return srcValue
+		是数组？
+			转成 srcArr
+			如果下标没有越界，也就说明了存在该元素
+				删除 path.last().index
+				把 srcArr 送给 replaceAt 并 return
+			否则 
+				报错 给 responseCode
+				状态码是 404 不存在
+				return srcValue
+	否则//说明还没到地方，不用处理，继续走
+		访问 srcValue 的 path.at(depth) 处的值 到 recValue		//这里对怎么访问做了很粗略的简化
+			直接传递给下一次 removeAt 并 return
+}
+```
+或者下面的设计
+```cpp
+QJsonValue removeAt(
+	const QJsonValue srcValue
+	,const JsonPath location
+	,Responses* responseCode=nullptr
+	, int maxDepth, int depth=0)
+{
+	auto valueBottom = srcValue.toObject().valueAt(path.at(depth-1)))//这里就体现了包装成类的好处，语义明确代码还简单
+	//之后的和上面一样，如果要展开
+	判断 valueBottom 的类型
+	是对象？
+		转成 srcObj
+		如果 要删除的项目 存在于 srcObj 中
+			删除 path.last().key 键值对
+			把 srcObj 送给 replaceAt 并 return
+		否则 
+			报错 给 responseCode
+			状态码是 404 不存在
+			return srcValue
+	是数组？
+		转成 srcArr
+		如果下标没有越界，也就说明了存在该元素
+			删除 path.last().index
+			把 srcArr 送给 replaceAt 并 return
+		否则 
+			报错 给 responseCode
+			状态码是 404 不存在
+			return srcValue
+}
+
+```
+
 ## UI 设计
 大致和这个图片展示的一样
 ![手写程序结构](/home/nozmot/projects/QT-projects/XG-OperatorEditor/DesignMaterials/handWritingProjectStructure.png)
 这里用控件设计器简单做一做
 发现表单布局空间很适合我目前的主编辑区域布局
 ![就是这个](/home/nozmot/图片/屏幕截图/截图_26-12-03_1.png)
+
+## JsonIO 类的设计
+

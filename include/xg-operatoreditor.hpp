@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QFileSystemModel>
+#include <QJsonObject>
 
 #include <memory>
 
@@ -23,9 +24,11 @@ class XG_OperatorEditor : public QMainWindow
 public:
     explicit XG_OperatorEditor(QWidget *parent = nullptr);
     ~XG_OperatorEditor() override;
+    bool setRootObject(const QJsonObject& rootObj);
 
 private:
-	QFileSystemModel* testFSM = new QFileSystemModel;
+	QJsonObject rootObj;
+	
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
     //让这个逻辑类持有一个能与UI通信的对象（指向 Ui::XG_OperatorEditor 的智能指针对象）
 };

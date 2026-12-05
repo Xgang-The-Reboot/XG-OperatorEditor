@@ -18,6 +18,13 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
     
 }
 
+bool XG_OperatorEditor::setRootObject ( const QJsonObject& rootObj )
+{
+	this->rootObj = rootObj;
+	return true;
+}
+
+
 XG_OperatorEditor::~XG_OperatorEditor() = default;
 
 #include "moc_xg-operatoreditor.cpp"
