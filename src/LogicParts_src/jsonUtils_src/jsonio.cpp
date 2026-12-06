@@ -173,8 +173,6 @@ QJsonValue replaceAt(
   , int depth = 0
   )
 {
-    qDebug() << "路径长度" << maxDepth;
-    qDebug() << "当前深度：" << depth;
     // 先判断有没有走完，如果走完了就说明已经到了被修改的值原来的位置，返回当前被修改的内容给父级
     if (depth == maxDepth){
 		if (responseCode){
@@ -316,6 +314,7 @@ QJsonValue JsonIO::valueAt ( const QJsonValue& srcValue, const JsonPath& locatio
 }
 
 
+// 这个函数只能增添东西
 QJsonValue JsonIO::creatAt(
     const QJsonObject& rootObj, const JsonPath& path
   , const QString& newKey, const QJsonValue& newValue
@@ -493,6 +492,7 @@ JsonIO::Docs::dataSet JsonIO::Docs::replace ( const QJsonValue& whatValue, const
 {
 	dataSet result;
 	result.value = replaceAt(rootObj, toWhere, whatValue,toWhere.size(), &result.resposeCode);
+	rootObj = result.value.toObject();
 	return result;
 }
 
