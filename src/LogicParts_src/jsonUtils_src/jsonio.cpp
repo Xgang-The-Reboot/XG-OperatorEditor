@@ -14,109 +14,107 @@ using JsonIO::PathNode;
 namespace{                                                  // BEGIN
 // 辅助函数，打印 Json 路径
 void printJsonPath(const JsonPath& path){
-    QString pathMessage = QStringLiteral("/");
-    for (PathNode node : path){
-        if (node.type == JsonIO::PathType::key){
-            pathMessage = pathMessage + node.key + '/';
-          }else{
-              pathMessage = pathMessage + QString::number(node.index) + '/';
-            }
-      }
-    qDebug() << "当前Json路径是：" << pathMessage;
-  }
+	QString pathMessage = QStringLiteral("/");
+	for (PathNode node : path){
+		if (node.type == JsonIO::PathType::key){
+			pathMessage = pathMessage + node.key + '/';
+		}else{
+			pathMessage = pathMessage + QString::number(node.index) + '/';
+			}
+	}
+	qDebug() << "当前Json路径是：" << pathMessage;
+}
 
 
 // 这些函数不暴露在外，因为太麻烦了，这一块之下暴露了更好用还更方便的函数
 // 这个拿来查是不是合法文件
 bool isXG_EditorFile(QJsonObject rootObj)
 {
-    if(rootObj.value("declaration").toObject()
-        .value("isFor_XG-editor").toBool()
-      ){
-          return true;
-        }else{
-            return false;
-          }
+	if(rootObj.value("declaration").toObject()
+		.value("isFor_XG-editor").toBool()
+	){
+		return true;
+		}else{
+			return false;
+		}
 }
 
 // 这个函数只管能不能打开Json，但是内嵌了另一个管文件合法性的函数
-bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* error){
-    // 到时候这个错误信息是需要放到UI状态栏里的
-    QFile file(filePath);
-    if(!file.open(QIODevice::ReadOnly)){
-        if(error){
-            *error = Responses::ExpextedError;
-          }
-        qDebug() << "文件 " << filePath << "打开失败，原因如下";
-        qDebug() << file.errorString();
-        file.close();
-        return false;
-      }
-    const QByteArray binaryData = file.readAll();
-    const QJsonDocument docJson = QJsonDocument::fromJson(binaryData);
-    if(!docJson.isObject()){
-        if(error){
-            *error = Responses::NotAnObject;
-          }
-        qDebug() << "文件 " << filePath << "因不是Json而打开失败，具体原因如下";
-        qDebug() << file.errorString();
-        file.close();
-        return false;
-      }
-    if(!isXG_EditorFile(docJson.object())){
-        if(error){
-            *error = Responses::Forbbidon;
-          }
-        qDebug() << "拒绝打开" << filePath << "原因如下：";
-        qDebug() << "不是本编辑器文件";
-        file.close();
-        return false;
-      }
-    rootValue = docJson.object();
-    file.close();                                              // 用完别忘了还回去
-    qDebug() << "位于 " << filePath << " 的文件被成功打开";
-    if(error){
-        *error = Responses::OK;
-      }
-    return true;
-  }
+bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* responseCode ){
+	// 到时候这个错误信息是需要放到UI状态栏里的
+	QFile file(filePath);
+	if(!file.open(QIODevice::ReadOnly)){
+		if( responseCode ){
+			*responseCode = Responses::ExpextedError;
+		}
+		qDebug() << "文件 " << filePath << "打开失败，原因如下";
+		qDebug() << file.errorString();
+		file.close();
+		return false;
+	}
+	const QByteArray binaryData = file.readAll();
+	const QJsonDocument docJson = QJsonDocument::fromJson(binaryData);
+	if(!docJson.isObject()){
+		if( responseCode ){
+			*responseCode = Responses::NotAnObject;
+		}
+		qDebug() << "文件 " << filePath << "因不是Json而打开失败，具体原因如下";
+		qDebug() << file.errorString();
+		file.close();
+		return false;
+	}
+	if(!isXG_EditorFile(docJson.object())){
+		if( responseCode ){
+			*responseCode = Responses::Forbbidon;
+		}
+		qDebug() << "拒绝打开" << filePath << "原因如下：";
+		qDebug() << "不是本编辑器文件";
+		file.close();
+		return false;
+	}
+	rootValue = docJson.object();
+	file.close();                                              // 用完别忘了还回去
+	qDebug() << "位于 " << filePath << " 的文件被成功打开";
+	if( responseCode ){
+		*responseCode = Responses::OK;
+	}
+	return true;
+}
 
 
-// 遍历可以正常运行，所有的Json内容能被正确访问到，应该记笔记
-// 遍历的前提是文件是正常的，这个靠打开文件的函数检查
-// 先简单写一个遍历
+// 该函数用于遍历Json结构拿路径表，方便之后建树
 bool goJson ( const QJsonValue& rootV,JsonPath& nowPath, JsonPathSheet& pathSheet, int depth = 0)
 {
-    if (depth>32){
-        return false;                                             // 递归超限：false ！
-      }
-    pathSheet.append(nowPath);
-    if(rootV.isObject()){
-        // 如果是Json对象，那就应该继续向下
-        const QJsonObject rootObj = rootV.toObject();
-        for( auto it = rootObj.constBegin();it != rootObj.constEnd();it++ ){
-            if(it.key() == "_meta"){
-        continue;
-              }
-            nowPath.append(PathNode::fromKey(it.key()));
-            if(!goJson(it.value(),nowPath, pathSheet, depth+1)){
-                return false;
-              // 别忘记，只要有一个地方递归不成功，整个递归出事，目前只有递归超限才会出现false
-              }
-            nowPath.removeLast();
-          }
-      }else if(rootV.isArray()){
-          // 如果是Json数组，那也继续向下
-          const QJsonArray arr = rootV.toArray();
-          for( int i = 0;i<arr.size();i++ ){
-              nowPath.append(PathNode::fromIndex(i));
-              if(!goJson(arr.at(i),nowPath, pathSheet, depth+1)){
-                  return false;
-                }
-              nowPath.removeLast();
-            }
-        }
-    return true;
+	if (depth>32){
+		return false;                                             // 递归超限：false ！
+	}
+	pathSheet.append(nowPath);
+	if(rootV.isObject()){
+		// 如果是Json对象，那就应该继续向下
+		const QJsonObject rootObj = rootV.toObject();
+		for( auto it = rootObj.constBegin();it != rootObj.constEnd();it++ ){
+			if(it.key() == "_meta"){
+		continue;
+			}
+			nowPath.append(PathNode::fromKey(it.key()));
+			if(!goJson(it.value(),nowPath, pathSheet, depth+1)){
+				return false;
+			// 别忘记，只要有一个地方递归不成功，整个递归出事，目前只有递归超限才会出现false
+			}
+			nowPath.removeLast();
+		}
+	}else if(rootV.isArray()){
+		// 如果是Json数组，那也继续向下
+		const QJsonArray arr = rootV.toArray();
+		for( int i = 0;i<arr.size();i++ ){
+			nowPath.append(PathNode::fromIndex(i));
+			if(!goJson(arr.at(i),nowPath, pathSheet, depth+1)){
+				return false;
+				}
+			nowPath.removeLast();
+			}
+		}
+	return true;
 }
 
 bool getAt(
@@ -127,104 +125,134 @@ const QJsonValue& srcValue
 , Responses* err
 , int depth = 0)
 {
-    if(srcValue.isUndefined()){
-        if(err){
-            *err = Responses::NotFound;
-          }
-        return false;
-      }
-    if(depth == maxDepth){                                     // 是不是到终点了，到终点了就直接赋值，不管类型了
-        receiver = srcValue;
-        if(err){
-            *err = Responses::OK;
-          }
-        return true;
-      }
-    if(srcValue.isObject()){
-        auto srcObj = srcValue.toObject();
-        auto recValue = srcObj.value(location.at(depth).key);
-        return getAt( recValue, location, receiver, maxDepth, err, depth+1);
-      }else if(srcValue.isArray()){
-          auto srcArr = srcValue.toArray();
-          auto recValue = srcArr.at(location.at(depth).index);
-          return getAt( recValue, location, receiver, maxDepth, err, depth+1);
-        }else{
-            if (depth<maxDepth){
-                if (err){
-                    *err = Responses::NotFound;
-                  }
-                return false;
-              }
-            receiver = srcValue;
-            if(err){
-                *err = Responses::OK;
-              }
-            return true;
-          }
+	if(srcValue.isUndefined()){
+		if(err){
+			*err = Responses::NotFound;
+		}
+		return false;
+	}
+	
+	if(depth == maxDepth){                                     // 是不是到终点了，到终点了就直接赋值，不管类型了
+		receiver = srcValue;
+		if(err){
+			*err = Responses::OK;
+		}
+		return true;
+	}
+	
+	if(srcValue.isObject()){                                // 对象分支
+		if (location.at(depth).type != JsonIO::PathType::key){
+			if (err){
+				*err = Responses::WrongType;
+			}
+			return false;
+		}
+		auto srcObj = srcValue.toObject();
+		auto recValue = srcObj.value(location.at(depth).key);
+		return getAt( recValue, location, receiver, maxDepth, err, depth+1);
+	}else                                                      // 数组分支
+		if(srcValue.isArray()){
+			
+			// 错误检查 ------------------------------------BEGIN
+			const PathNode& node = location.at(depth);
+			if (node.type != JsonIO::PathType::index){
+				if (err){
+					*err = Responses::WrongType;
+				}
+				return false;
+			}
+			
+			auto srcArr = srcValue.toArray();
+			
+			// 注意：对于 C++ 的所有迭代器（Qt 也是随 STL 的），所有的“尾巴”都是超尾，也就是最后一个元素的后一位
+			// 								↓ 就是这里
+			if (node.index<0 || node.index >= srcArr.size()){
+				if (err){
+					*err = Responses::NotFound;
+				}
+				return false;
+			}
+			// ---------------------------------------------END
+			
+			auto recValue = srcArr.at(node.index);
+			return getAt( recValue, location, receiver, maxDepth, err, depth+1);
+	}else{
+		if (depth<maxDepth){
+			if (err){
+				*err = Responses::NotFound;
+			}
+			return false;
+		}
+		receiver = srcValue;
+		if(err){
+			*err = Responses::OK;
+			}
+		return true;
+		}
 }
 
 // 好，现在能跑动了
 QJsonValue replaceAt(
-    const QJsonValue& srcValue                                 // 把每一站的父容器给函数，让它到时候搞返回
-  , const JsonPath& location                                 // 途径的所有路径
-  , const QJsonValue& replacement                            // 打包好的“包裹”，这个不能改，直接插进去
-  , int maxDepth
-  , Responses* responseCode = nullptr
-  , int depth = 0
-  )
+	const QJsonValue& srcValue                                 // 把每一站的父容器给函数，让它到时候搞返回
+, const JsonPath& location                                 // 途径的所有路径
+, const QJsonValue& replacement                            // 打包好的“包裹”，这个不能改，直接插进去
+, int maxDepth
+, Responses* responseCode = nullptr
+, int depth = 0
+)
 {
-    // 先判断有没有走完，如果走完了就说明已经到了被修改的值原来的位置，返回当前被修改的内容给父级
-    if (depth == maxDepth){
+	// 先判断有没有走完，如果走完了就说明已经到了被修改的值原来的位置，返回当前被修改的内容给父级
+	if (depth == maxDepth){
 		if (responseCode){
 			*responseCode = Responses::OK;
 		}
-        return replacement;
-      }
-    auto nowNode = location.at(depth);
+		return replacement;
+	}
+	auto nowNode = location.at(depth);
 
-    // 下面每一步都先做检查再赋值
-    if (nowNode.type == JsonIO::PathType::key){
-        if (!srcValue.isObject()){
-            if(responseCode){
-                *responseCode = Responses::WrongType;
-              }
-            return srcValue;
-          }
-        auto nowObj = srcValue.toObject();
-        if (!nowObj.contains(nowNode.key)){
-            if(responseCode){
-                *responseCode = Responses::NotFound;
-              }
-            return srcValue;
-          }
-        auto recValue = nowObj.value(nowNode.key);
-        qDebug() << "当前所在对象的结构是" << nowObj.keys();
-        qDebug() << "即将访问：" << nowNode.key;
-        recValue = replaceAt( recValue, location, replacement, maxDepth, responseCode, depth+1);
-        nowObj.insert(nowNode.key, recValue );
-        return nowObj;                                            // 理论上最后一定会停在这里，因为最后会返回一个根对象
-      }else{
-          if(!srcValue.isArray()){
-              if(responseCode){
-                  *responseCode = Responses::WrongType;
-                }
-              return srcValue;
-            }
-          auto nowArr = srcValue.toArray();
-          //之前这里的代码没有防负索引，而且右边界防的是 > size ，但这样就会正好出现下标越界
-          if ( nowNode.index < 0 || (nowNode.index >= nowArr.size()) ){
-              if (responseCode){
-                  *responseCode = Responses::NotFound;
-                }
-              return nowArr;
-            }
-          auto recValue = nowArr.at(nowNode.index);
-          qDebug() << "当前所在数组的元素数量是：" << nowArr.size();
-          qDebug() << "当前路径节点：" << nowNode.index;
-          recValue = replaceAt( recValue, location, replacement, maxDepth, responseCode, depth+1);
-          nowArr.replace(nowNode.index, recValue );
-          return nowArr;
-        }
+	// 下面每一步都先做检查再赋值
+	if (nowNode.type == JsonIO::PathType::key){
+		if (!srcValue.isObject()){
+			if(responseCode){
+				*responseCode = Responses::WrongType;
+			}
+			return srcValue;
+		}
+		auto nowObj = srcValue.toObject();
+		if (!nowObj.contains(nowNode.key)){
+			if(responseCode){
+				*responseCode = Responses::NotFound;
+			}
+			return srcValue;
+		}
+		auto recValue = nowObj.value(nowNode.key);
+		qDebug() << "当前所在对象的结构是" << nowObj.keys();
+		qDebug() << "即将访问：" << nowNode.key;
+		recValue = replaceAt( recValue, location, replacement, maxDepth, responseCode, depth+1);
+		nowObj.insert(nowNode.key, recValue );
+		return nowObj;                                            // 理论上最后一定会停在这里，因为最后会返回一个根对象
+	}else{
+		if(!srcValue.isArray()){
+			if(responseCode){
+				*responseCode = Responses::WrongType;
+				}
+			return srcValue;
+			}
+		auto nowArr = srcValue.toArray();
+		//之前这里的代码没有防负索引，而且右边界防的是 > size ，但这样就会正好出现下标越界
+		if ( nowNode.index < 0 || (nowNode.index >= nowArr.size()) ){
+			if (responseCode){
+				*responseCode = Responses::NotFound;
+				}
+			return nowArr;
+			}
+		auto recValue = nowArr.at(nowNode.index);
+		qDebug() << "当前所在数组的元素数量是：" << nowArr.size();
+		qDebug() << "当前路径节点：" << nowNode.index;
+		recValue = replaceAt( recValue, location, replacement, maxDepth, responseCode, depth+1);
+		nowArr.replace(nowNode.index, recValue );
+		return nowArr;
+		}
 
 }
 
@@ -233,216 +261,209 @@ QJsonValue replaceAt(
 
 QJsonValue JsonIO::load ( const QString& filePath, Responses* responseCode )
 {
-    QJsonValue result(QJsonValue::Undefined);
-    loadJson(filePath, result, responseCode);
-    return result;
+	QJsonValue result(QJsonValue::Undefined);
+	loadJson(filePath, result, responseCode);
+	return result;
 }
 
 
 
 bool JsonIO::saveTo ( const QString& filePath, const QJsonObject& saveRootObj, Responses* responseCode )
 {
-    QSaveFile file(filePath);
-    if(!file.open(QIODevice::WriteOnly)){
-        if(responseCode){
-            *responseCode = Responses::Forbbidon;
-          }
-        qDebug() << "文件 " << filePath << "保存失败";
-        qDebug() << "原因是：" << file.errorString();
-        return false;
-      }
-    QJsonDocument saveDoc(saveRootObj);
-    QByteArray saveBinary = saveDoc.toJson();
-    file.write(saveBinary);
-    if(file.commit()){
-        qDebug() << "文件" << filePath << "保存成功";
-        if (responseCode){
-            *responseCode = Responses::OK;
-          }
-        return true;
-      }else{
-          qDebug() << "文件" << filePath << "保存失败";
-          qDebug() << "原因为" << file.errorString();
-          if (responseCode){
-              *responseCode = Responses::ExpextedError;
-            }
-          return false;
-        }
+	QSaveFile file(filePath);
+	if(!file.open(QIODevice::WriteOnly)){
+		if(responseCode){
+			*responseCode = Responses::Forbbidon;
+		}
+		qDebug() << "文件 " << filePath << "保存失败";
+		qDebug() << "原因是：" << file.errorString();
+		return false;
+	}
+	QJsonDocument saveDoc(saveRootObj);
+	QByteArray saveBinary = saveDoc.toJson();
+	file.write(saveBinary);
+	if(file.commit()){
+		qDebug() << "文件" << filePath << "保存成功";
+		if (responseCode){
+			*responseCode = Responses::OK;
+		}
+		return true;
+	}else{
+		qDebug() << "文件" << filePath << "保存失败";
+		qDebug() << "原因为" << file.errorString();
+		if (responseCode){
+			*responseCode = Responses::ExpextedError;
+			}
+		return false;
+		}
 }
 
 JsonIO::PathNode JsonIO::PathNode::fromKey ( const QString setKey )
 {
-    PathNode node;
-    node.type = PathType::key;
-    node.key = setKey;
-    node.index = -1;
-    return node;
+	PathNode node;
+	node.type = PathType::key;
+	node.key = setKey;
+	node.index = -1;
+	return node;
 }
 
 
 JsonIO::PathNode JsonIO::PathNode::fromIndex (const int setIndex )
 {
-    PathNode node;
-    node.type = PathType::index;
-    node.key.clear();
-    node.index = setIndex;
-    return node;
+	PathNode node;
+	node.type = PathType::index;
+	node.key.clear();
+	node.index = setIndex;
+	return node;
 }
 
 JsonIO::JsonPathSheet JsonIO::refreshRawData(const QJsonValue& rootV, Responses* err){
-    JsonIO::JsonPathSheet pathSheet;
-    JsonIO::JsonPath nowPath;
-    if(goJson(rootV, nowPath, pathSheet)){
-        if(err){
-            *err = Responses::OK;
-          }
-        return pathSheet;
-      }else{
-          if(err){
-              *err = Responses::OverRecursed;
-            }
-          return pathSheet;
-        }
-  }
+	JsonIO::JsonPathSheet pathSheet;
+	JsonIO::JsonPath nowPath;
+	if(goJson(rootV, nowPath, pathSheet)){
+		if(err){
+			*err = Responses::OK;
+		}
+		return pathSheet;
+	}else{
+		if(err){
+			*err = Responses::OverRecursed;
+			}
+		return pathSheet;
+		}
+}
 
-QJsonValue JsonIO::valueAt ( const QJsonValue& srcValue, const JsonPath& location, Responses* err )
+QJsonValue JsonIO::valueAt ( const QJsonValue& srcValue, const JsonPath& location, Responses* responseCode )
 {
-    int maxDepth = location.size();
-    QJsonValue result(QJsonValue::Undefined);
-    getAt(srcValue, location, result, maxDepth, err);
-    return result;                                             // 如果出问题就会返回一个未定义的值，未定义自身就是问题
+	int maxDepth = location.size();
+	QJsonValue result(QJsonValue::Undefined);
+	getAt(srcValue, location, result, maxDepth, responseCode );
+	return result;                                             // 如果出问题就会返回一个未定义的值，未定义自身就是问题
 }
 
 
 // 这个函数只能增添东西
 QJsonValue JsonIO::creatAt(
-    const QJsonObject& rootObj, const JsonPath& path
-  , const QString& newKey, const QJsonValue& newValue
-  , Responses* responseCode)
+	const QJsonObject& rootObj, const JsonPath& path
+, const QString& newKey, const QJsonValue& newValue
+, Responses* responseCode)
 {
-    QJsonValue valueBottom = valueAt(rootObj, path, responseCode);
-    // 先对已经获取到的最底层值进行处理
-    // 踩了个作用域的坑，值得记笔记
-    switch ( valueBottom.type()){
-        case (QJsonValue::Object):{
-            auto objEnd = valueBottom.toObject();
-            if(objEnd.contains(newKey)){
-                if(responseCode){
-                    *responseCode = Responses::KeyIsAlreadyExist;
-                  }
-                qDebug() << "无法插入" << newKey << "该键已经存在，出于保护，不进行插入操作";
-                return rootObj;                                           // 出现问题，把原来的根还给调用者
-              }
-            objEnd.insert(newKey, newValue);
-            valueBottom = objEnd;                                  // 最后把临时变量再放回去
-            break;
-          }
-        case (QJsonValue::Array):{
-            auto arrEnd = valueBottom.toArray();
-            arrEnd.append(newValue);
-            valueBottom = arrEnd;
-            qDebug() << "修改后的数组大小" << arrEnd.size();
-            break;
-          }
-        case (QJsonValue::Undefined) :{
-            if (responseCode){
-                *responseCode = Responses::NotFound;                    // 未定义就是不存在，直接挡住
-              }
-            return rootObj;
-          }
-        default:
-        if(responseCode){
-            *responseCode = Responses::Forbbidon;
-            qDebug() << "无法在指定的位置创建新的值，因为你指出的路径不可扩展：";
-            qDebug() << "可以扩展的值种类应为 对象 或 数组";
-          }
-        return rootObj;
-      }
+	QJsonValue valueBottom = valueAt(rootObj, path, responseCode);
+	// 先对已经获取到的最底层值进行处理
+	// 踩了个作用域的坑，值得记笔记
+	switch ( valueBottom.type()){
+		case (QJsonValue::Object):{
+			auto objEnd = valueBottom.toObject();
+			if(objEnd.contains(newKey)){
+				if(responseCode){
+					*responseCode = Responses::KeyIsAlreadyExist;
+				}
+				qDebug() << "无法插入" << newKey << "该键已经存在，出于保护，不进行插入操作";
+				return rootObj;                                           // 出现问题，把原来的根还给调用者
+			}
+			objEnd.insert(newKey, newValue);
+			valueBottom = objEnd;                                  // 最后把临时变量再放回去
+			break;
+		}
+		case (QJsonValue::Array):{
+			auto arrEnd = valueBottom.toArray();
+			arrEnd.append(newValue);
+			valueBottom = arrEnd;
+			qDebug() << "修改后的数组大小" << arrEnd.size();
+			break;
+		}
+		case (QJsonValue::Undefined) :{
+			if (responseCode){
+				*responseCode = Responses::NotFound;                    // 未定义就是不存在，直接挡住
+			}
+			return rootObj;
+		}
+		default:
+		if(responseCode){
+			*responseCode = Responses::Forbbidon;
+			qDebug() << "无法在指定的位置创建新的值，因为你指出的路径不可扩展：";
+			qDebug() << "可以扩展的值种类应为 对象 或 数组";
+		}
+		return rootObj;
+	}
 
-    // NOTICE 到现在，最底层的 valueBottom 已经被创建好了，但是原来的根对象并没有被修改
-    // 所以需要创建一个新的“根对象”，这就是指定位置被修改了之后的根对象
-    // （不必过度担心存储设备寿命的问题，这些都是在内存里进行的，担心这个还不如担心今天中午吃什么）
-    // 这个函数只需要完成 创建新的根对象并返回 这一个工作就可以。
-    // 怎么创建新对象？
-    // 方法就是：
-    // 先访问被修改的路径，这个过程类似于 getAt 函数（都创建了一个辅助的 srcObj/srcArr 和 recValue），正好这俩函数挨在一块的
-    // 然后走下一步
-    // 对于 getAt 函数就此为止，因为他又不需要重建根对象
-    // 但是对于 replaceAt 函数就不是这样，他需要重建根对象所以 replaceAt 就相当于在 getAt 的基础上加上了这样两步：
-    // 		把原来的 recValue（child）覆盖掉
-    // 		把覆盖好的 recValue 插入 srcValue(nowParent)，对于数组用 replace ，而对象就用 Qt 的默认行为（存在就替换）
-    // 最后因为最顶上的 nowParentObj(或 srcValue) 是从 传进去的 rootObj 直接复制（不细究深浅拷贝）来的，因此最后一次修改……
-    // 一定得到的是新的根对象，直接把新的根对象返回过来就行了
-    printJsonPath(path);
-    return replaceAt(rootObj, path, valueBottom, path.size());
+	printJsonPath(path);
+	return replaceAt(rootObj, path, valueBottom, path.size());
 }
 
 QJsonValue JsonIO::removeAt ( const QJsonValue& srcValue
-  , const JsonPath& location
-  , Responses* responseCode )
+, const JsonPath& location
+, Responses* responseCode )
 {
-    if (location.isEmpty()){
-        if (responseCode){
-            *responseCode = Responses::EmptyLocation;
-          }
-          qDebug() << "空的Json路径";
-        return srcValue;
-      }
-    if (responseCode){
-        *responseCode = Responses::OK;
-      }
-    const JsonPath locationP = location.mid(0, location.size()-1);
-    //拿取父节点的值
-    auto valueBottomP = valueAt( srcValue, locationP, responseCode);
-    switch (valueBottomP.type()){
-        case (QJsonValue::Object) :{
-            if (location.last().type != PathType::key){
-                if (responseCode){
-                    *responseCode = Responses::WrongType;
-                  }
+	if (location.isEmpty()){
+		if (responseCode){
+			*responseCode = Responses::EmptyLocation;
+		}
+		qDebug() << "空的Json路径";
+		return srcValue;
+	}
+	if (responseCode){
+		*responseCode = Responses::OK;
+	}
+	
+	const JsonPath locationP = location.mid(0, location.size()-1);
+	//拿取父节点的值
+	
+	auto valueBottomP = valueAt( srcValue, locationP, responseCode);
+	switch (valueBottomP.type()){
+		case (QJsonValue::Object) :{
+			if (location.last().type != PathType::key){
+				if (responseCode){
+					*responseCode = Responses::WrongType;
+				}
 				qDebug() << "错误的路径，当前节点不是 key";
-                return srcValue;
-              }
-            auto recObj = valueBottomP.toObject();
-            if (recObj.contains(location.last().key)){
-                recObj.remove(location.last().key);
-                return replaceAt( srcValue, locationP, recObj, locationP.size());
-              }else{
-                  if (responseCode){
-                      *responseCode = Responses::NotFound;
-                    }
+				return srcValue;
+			}
+			
+			auto recObj = valueBottomP.toObject();
+			
+			if (recObj.contains(location.last().key)){
+				recObj.remove(location.last().key);
+				return replaceAt( srcValue, locationP, recObj, locationP.size());
+			}else{
+				if (responseCode){
+					*responseCode = Responses::NotFound;
+					}
 					qDebug() << "路径不存在";
 					return srcValue;
-                }
-          }
+				}
+		}
 		case (QJsonValue::Array) :{
-            auto recArr = valueBottomP.toArray();
-            if (int idx =location.last().index; (idx <= recArr.size()-1) && idx >= 0){
-                if (location.last().type != PathType::index){
-                    if (responseCode){
-                        *responseCode = Responses::WrongType;
-                      }
-					qDebug() << "错误的路径，当前节点不是 index";
-                    return srcValue;
-                  }
-                recArr.removeAt(idx);
-                return replaceAt( srcValue, locationP, recArr, locationP.size());
-              }else{
-                  if (responseCode){
-                      *responseCode = Responses::NotFound;
-                    }
-				  qDebug() << "路径不存在";
-                  return srcValue;
-                }
-          }
+			auto recArr = valueBottomP.toArray();
+			
+			if (location.last().type != PathType::index){
+				if (responseCode){
+					*responseCode = Responses::WrongType;
+				}
+				qDebug() << "错误的路径，当前节点不是 index";
+				return srcValue;
+			}
+			
+			if (int idx =location.last().index; (idx <= recArr.size()-1) && idx >= 0){
+				recArr.removeAt(idx);
+				return replaceAt( srcValue, locationP, recArr, locationP.size());
+			}else{
+				if (responseCode){
+					*responseCode = Responses::NotFound;
+				}
+				qDebug() << "路径不存在";
+				
+				return srcValue;
+			}
+		}
 		default :{
-            if (responseCode){
-                *responseCode = Responses::Forbbidon;
-              }
+			if (responseCode){
+				*responseCode = Responses::Forbbidon;
+			}
 			qDebug() << "本编辑器不支持删除标量";
-            return srcValue;
-          }
-      }
+			return srcValue;
+		}
+	}
 }
 
 JsonPath JsonIO::subPath ( const JsonPath& parentPath, KeyOrIndex subNode )

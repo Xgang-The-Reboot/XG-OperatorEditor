@@ -29,14 +29,15 @@
 		- [x] Qjson*
 		- [x] QFile
 		- [x] QSaveFile
-		- [ ] QHash 查表会用，要不然靠约定只能是脆弱同盟
+		- [x] QHash 查表会用，要不然靠约定只能是脆弱同盟
 		- [ ] QDir
 		- [ ] Qt 代理
 			- [ ] QStyledItemDelegete
 			这个代理（控制器）支持个性化，所以大家一般用它
-		- [ ] QTreeView
-			- [ ] QStandardItemModel
-<!-- 			 NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
+		- [x] QTreeView
+			- [x] QStandardItemModel
+<!-- 		
+NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
 		- [ ] Qt Designer
 			- [ ] 界面
 			- [ ] Action 编辑器

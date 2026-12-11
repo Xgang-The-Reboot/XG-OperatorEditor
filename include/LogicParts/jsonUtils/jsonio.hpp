@@ -9,6 +9,22 @@
 #include <QList>
 #include <QJsonParseError>
 
+/**
+* @brief 
+* 本文件和 jsonio.cpp 是处理编辑器中 json 存档文件的后端代码，保有如下内容
+* PathNode 结构 - 路径节点
+* JsonPath == QList\<PathNode\> - 存储一条路径
+* JsonPathSheet == QList\<JsonPath\> - 存储一张路径表
+* 
+* KeyOrIndex 结构 - 和 PathNode 一样，只是允许隐式转换，正常情况应优先使用 PathNode
+* 
+* 封装了一个 Doc 类，用于管理多个 Json 文档，更多内容请看 “Doc 类使用说明”
+* 
+*/
+// 不是哥们，这里的文档声明用的 HTML 啊？？
+
+
+
 namespace JsonIO {
 
 // ------------------------------------------------------------路径节点 BEGIN
@@ -27,30 +43,32 @@ public:
 public:
     static PathNode fromKey(const QString setKey);
     static PathNode fromIndex(const int setIndex);
+    
 };
 using JsonPath = QList<PathNode>;                            // 让 JsonPath 成为一个类型别名，
 using  JsonPathSheet = QList<JsonPath>;                     // 这个是存储路径的表
+
 // ------------------------------------------------------------路径节点 END
 
 QJsonValue load(
 	const QString& filePath
   , Responses* responseCode = nullptr
   );
+
 bool saveTo (
 	const QString& filePath
   , const QJsonObject& saveRootObj
   , Responses* responseCode = nullptr
   );
+
 // 把 goJson 函数打包成一个最少只需要一个 根对象 参数的刷新原始数据函数，
 JsonPathSheet refreshRawData(
 	const QJsonValue& rootV
   , Responses* err = nullptr
   );
-QJsonValue valueAt(
-	  const QJsonValue& srcValue
-	, const JsonPath& location
-	, Responses* err = nullptr
-  );
+
+QJsonValue valueAt ( const QJsonValue& srcValue, const JsonPath& location, Responses* responseCode = nullptr );
+
 // 为什么明明有引用我却还使用指针？
 // 因为 nullptr 确实好用，不关心错误状态码直接送你个空指针就完事了
 // 讲真的，错误码机制确实好用，灵活了好多，bool 简单但是只有真假两种可能，一旦系统复杂起来 bool 就会比较吃力，
@@ -59,6 +77,7 @@ QJsonValue creatAt(const QJsonObject& rootObj, const JsonPath& path
   , const QString& newKey, const QJsonValue& newValue
   , Responses* responseCode = nullptr
   );
+
 QJsonValue removeAt(
 	const QJsonValue& srcValue
   ,const JsonPath& location
@@ -181,4 +200,7 @@ private:
 	QJsonObject rootObj;
 };
 }                                                           // 命名空间结束标志
+
+// 元信息必须是全局声明，所以把它搬到最底下来了
+Q_DECLARE_METATYPE(JsonIO::JsonPath);
 
