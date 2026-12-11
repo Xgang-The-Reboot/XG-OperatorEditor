@@ -27,14 +27,14 @@ namespace templateSchema {                                  // BEGIN
 // 这里的编辑方式用来指示“这个字段应该用哪种控件”。
 // Auto 表示根据 QJsonValue 的类型自动推断。
 enum class editType {
-    Auto,
-    Indirect,                                               //意思就是这是一个树节点，本身无法被直接编辑，需要进去找别的
-    QLineEdit,
-    QTextEdit,
-    QComboBox,
-    QCheckBox,
-    QSpinBox,
-    QDoubleSpinBox, 
+    Auto,                                                   // 自动判断，相当于未定义了
+    Indirect,                                               // 意思就是这是一个树节点，本身无法被直接编辑，需要进去找别的
+    QLineEdit,                                              // 短文本常用
+    QTextEdit,                                              // 主要：档案编辑一般用这个，需要重点关注
+    QComboBox,                                              // 用于多个同类型或者固定内容的直接选取
+    QCheckBox,                                              // 是否启用，如果只是做档案编辑，没啥意思，主要是给导出角色卡兼容准备的
+    QSpinBox,                                               // 身高体重年龄用这个。生日也用这个，主要原因已经写在最后一行注释了
+    QDoubleSpinBox,                                         // 想更细节的话，用这个
     // 不使用 DateEdit：Qt 的日期控件默认按公历处理，
     // 而方舟纪年并不适合直接套用 QDateEdit。
 };

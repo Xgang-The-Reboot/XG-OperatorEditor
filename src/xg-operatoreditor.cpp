@@ -15,7 +15,6 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 	// 这个函数对应的代码是根据 .ui 文件自动生成的，内置了一些 UI 控件初始化
 	// 所以如果不满意可以在这一行代码之后再写代码覆盖默认初始化
     editor_UI->setupUi(this);
-    
 }
 
 bool XG_OperatorEditor::setRootObject ( const QJsonObject& rootObj )

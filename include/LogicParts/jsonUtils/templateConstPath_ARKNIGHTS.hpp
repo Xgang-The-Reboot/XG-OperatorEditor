@@ -6,11 +6,14 @@
 # include <QString>
 
 // 简称提示：
+// GDTL - GuarDianTaLe - 守望传说(OutChina)/坎公骑冠剑(InChina)
+// 注意，坎公骑冠剑相对本枚举中的其他游戏没那么像
+// 
 // AK - ArKnights - 明日方舟
 // AKE - ArKnightsEndfiled - 明日方舟：终末地
 // GNSN - GeNShiNimpact - 原神
 // HKSR - HonKaiStarRail - 崩坏：星穹铁道
-// BA - BlueArchive - 碧蓝档案/蔚蓝档案
+// BA - BlueArchive - 碧蓝档案/蔚蓝档案 (同义)
 
 namespace templates_AK{                                          // BEGIN
 namespace path{                                             // BEGIN
@@ -28,20 +31,20 @@ inline const QString EXAMPLE_FILE = "/home/nozmot/projects/QT-projects/XG-Operat
  * 真有用户作死那我也没招
  */
 
-// 该位置指向存有干员基本信息的 对象
+// 该位置指向存有干员 基本信息 的 对象
 inline const JsonIO::JsonPath archiveBasic= {
 	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("basic")), 
 };
 
-// 该位置指向存有干员健康体检状况的 对象
+// 该位置指向存有干员 健康体检状况 的 对象
 inline const JsonIO::JsonPath archiveHealth = {
 	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("health")),  
 };
 
-// 该位置指向存有干员主要履历的 数组 
+// 该位置指向存有干员 主要履历 的 数组 
 inline const JsonIO::JsonPath archiveMain= {
 	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
@@ -50,7 +53,7 @@ inline const JsonIO::JsonPath archiveMain= {
 	JsonIO::PathNode::fromKey(QStringLiteral("contents")) 
 };
 
-// 该位置指向存有干员密录的 数组
+// 该位置指向存有 干员密录 的 数组
 inline const JsonIO::JsonPath archiveSecrets = {
 	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
@@ -59,7 +62,7 @@ inline const JsonIO::JsonPath archiveSecrets = {
 	JsonIO::PathNode::fromKey(QStringLiteral("contents")) 
 };
 
-// 该位置指向存有干员语音的 数组
+// 该位置指向存有 干员语音 的 数组
 inline const JsonIO::JsonPath archiveVoice = {
 	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
@@ -67,7 +70,7 @@ inline const JsonIO::JsonPath archiveVoice = {
 	JsonIO::PathNode::fromKey(QStringLiteral("contents"))
 };
 
-// 调试用的非法路径，用来提升 getAt 代码健壮性的
+// 调试用的非法路径，用来提升 getAt 代码健壮性的，正常代码别用！！！ 
 inline const JsonIO::JsonPath Invalid_Test = {
 	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
@@ -86,7 +89,7 @@ namespace schema{                                           // shema BEGIN
 using templateSchema::editType;
 using templateSchema::itemProperty;
 
-inline const QList<itemProperty> scarlas_Basic{
+inline const QList<itemProperty> itemProperty_Basic{
 	{"basic", "基础信息", 999, editType::Indirect}, 
 	{"level", "星级", 0, editType::QComboBox}, 
 	{"name", "真名", 1, editType::Indirect}, 
@@ -98,10 +101,10 @@ inline const QList<itemProperty> scarlas_Basic{
 	{"belongTo", "阵营", 7, editType::QLineEdit}, 
 	{"race", "种族", 8, editType::QLineEdit}, 
 	{"height", "身高", 9, editType::QSpinBox}, 
-	{"birthday", "生日", 10, editType::Indirect},                // 
+	{"birthday", "生日", 10, editType::Indirect},                // 生日是三个 QSpinBox 所以本质上生日本身是 Indirect
   };
   
-inline const QList<itemProperty> scarlas_ArchiveHealth{
+inline const QList<itemProperty> itemProperty_Health{
 	{"health", "基础健康检查", 999, editType::Indirect}, 
 	{"isAffected", "感染者", 0, editType::QCheckBox}, 
 	{"mergeRate", "体细胞与源石融合率", 1, editType::QDoubleSpinBox}, 

@@ -26,35 +26,46 @@
 		- [x] ~~jsonPacking -- Json 编辑包装类~~
 		这一项可以为之后进行世界卡导出铺路
 	- [ ] 学习相关基本理论
-		- [ ] Qjson*
+		- [x] Qjson*
 		- [x] QFile
 		- [x] QSaveFile
+		- [ ] QHash 查表会用，要不然靠约定只能是脆弱同盟
 		- [ ] QDir
+		- [ ] Qt 代理
+			- [ ] QStyledItemDelegete
+			这个代理（控制器）支持个性化，所以大家一般用它
 		- [ ] QTreeView
-			- [ ] QStantardItemModel
+			- [ ] QStandardItemModel
 <!-- 			 NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
+		- [ ] Qt Designer
+			- [ ] 界面
+			- [ ] Action 编辑器
+			- [ ] 信号/槽编辑器
+			- [ ] 动态 UI 加载
 - [ ] 开发过程
-	- [ ] 处理Json类包装问题，这也是之后允许用户添加自定义类/模板的关键，我只需要保证一个声明类
+	- [x] 处理Json类包装问题，这也是之后允许用户添加自定义类/模板的关键，我只需要保证一个声明类
+	已经由 Docs 类承担，之后的工作由它进行
 	- [ ] 保证基本功能正常运行
-		- [ ] Json文档的IO
+		- [x] Json文档的IO
 			- [x] 硬编码功能验证
 			- [x] ==**Input** 递归只读读取==
 				- [x] 遍历读取，获取整体结构
 				- [ ] *（可选）目前构造路径的方式太麻烦了，有没有什么法子简化一下路径增删改*
 				- [x] 指定读取，获取某一条目
 				- [x] 基本完成，但是还有错误检查机制需要做。利用好 Json 的键都是字符串的特性
+				- [x] 已经结束了错误检查机制
 				- [x] 对象树递归
 				- [x] 访问路径下面的条目，比如一个档案文本和标题甚至单独把数组拉出来
-			- [ ] ==**Output** 递归写入==
+			- [x] ==**Output** 递归写入==
 				- [x] 创建模板条目，为调用 `create*` 系列函数做准备 请翻看 **存档->模板** 条目段获取细节
 				- [x] 怎么保存，保存的逻辑该怎么设计
 				- [x] 增添某一个值
 				- [x] **删除某一个值** 值得庆祝，这是第一个我自己调试发现问题并解决掉的函数
-			- [ ] 最后，把 `JsonIO` 同 `xg-operatoreditor` 类联系起来
+			- [ ] ~~最后，把 `JsonIO` 同 `xg-operatoreditor` 类联系起来~~
 			但是怎么联系呢？难不成要把 [jsonio](/home/nozmot/projects/QT-projects/XG-OperatorEditor/include/LogicParts/jsonUtils/jsonio.hpp) 中的所有函数全部包装成类函数吗？
 			还真不一定，因为 json 工具函数全都是随意调用的函数，只是被命名空间包裹起来了，我完全可以只在主类中开门调用这些不能直接 connect 掉的函数，
 			对于 `QTreeView` 也是同理，后端处理数据（比如 goJson 函数拿原始路径， StandardItemModel 处理建树），前端用来展示
-			- [ ] 或者自成一派叫 `Docs`
+			- [x] 或者自成一派叫 `Docs`
 	- [ ] *(上一条完成后)* 完善错误兜底机制
 		- [ ] 设置严格模式：（默认**不开启**），我需要对我的模板负责
 			- [ ] 完全严格：只能在给定的框架里撰写，禁止增删对象
@@ -67,8 +78,9 @@
 		- [ ] 能不能正常保存（正确保存包括无视错误）
 			- [x] 硬编码功能验证
 			- [ ] 无视错误
-		- [ ] 完善报错机制
+		- [x] 完善报错机制
 			- 目前有两个选择，一个是状态码机制，另一个是布尔返回值机制，我现在是两个都有，目前正在侧重于状态码机制
+			*已经确定是状态码机制，我后面写其他项目代码代码可能会延续这个风格*
 	- [ ] UI核心控件与后台逻辑交互
 		- [ ] 文档的快捷开启（似乎需要处理命令行参数）
 		- [ ] 文档的内容删改
@@ -126,10 +138,11 @@ treeView					|scroolArea
 
 
 # 存档
+主要都是已经废弃掉的内容，要不然怎么叫存档
 ## 自定义的文档规范
 
 标准Json不支持注释，所以这里连带着注释先复制一份，爆红是正常的
-### 初版
+### 初版 （已废弃）
 
 ```json
 {
@@ -235,7 +248,7 @@ treeView					|scroolArea
 
 ```
 
-### 修改后的文件规范
+### 修改后的文件规范 （仍然已废弃，以最新的模板文件为准）
 我参考了一下酒馆世界书的json文档格式，发现数组很适合大量Json对象的写入，这些Json对象都有 *量大、顺序敏感（由用户自定义顺序）、对象本身的名称不重要* 的特点，
 而且，尤其是数组 **顺序敏感** 的特性，可以在一定程度上解决“无法排序”的问题
 所以
@@ -534,5 +547,171 @@ QJsonValue removeAt(
 发现表单布局空间很适合我目前的主编辑区域布局
 ![就是这个](/home/nozmot/图片/屏幕截图/截图_26-12-03_1.png)
 
-## JsonIO 类的设计
 
+
+## 自动建树
+### 直接遍历建树
+
+要明确，建树需要使用 `item` ，并使用 `setData()` 函数来指定每一个 item 应该存储的数据
+首先从一个最简单的建树开始
+咱看看到现在我有哪些材料
+我有
+一个根 Json 对象 `rootObj`
+一个路径表 `pathSheet`
+对应的路径 `path`
+一个模型 `dataModel`
+模型自带的初始不可见根节点 `.invisibleRoot()`
+为了简单，假设我现在不需要操心处理路径到底是字符串还是数组下标
+我要建立的是路径树，所以一切标量不应该放进树中
+如果碰见数组，我在访问其中的每个元素时应该使用 title 当作 item 标题
+
+咱先把目录建立好，至于通过视图选择到对应的数据暂时先不考虑
+```cpp
+// 输入 父节点& parentItem | const Json值& jsonValue | 下标 按值传递 i =0
+makeTreeView(){
+	如果 深度超限
+		直接返回
+	如果 jsonValue 是 对象
+		遍历其中所有 键值对
+			如果 键 是 "_meta"
+				跳过
+/*			先不做这些
+			否则 如果 键 与 表中条目 匹配
+					将 查询出来的翻译 在 parentItem（直系父亲）上 创建节点
+				(否则) 
+					直接使用 当前键 在 parentItem 上 创建节点
+*/
+			直接使用 当前键 在 parentItem 上 创建节点
+			进入 下一次递归
+			调用 makeTreeView();
+	如果 jsonValue 是 数组
+		下标 i 归零
+		遍历其中所有 元素 使用 i 表示 下标
+			如果 元素i 是 对象
+				查询是否包含 "title"
+					有 使用 标题文本 在 parentItem 上 创建节点
+					无 使用 下标 i 在 parentItem 上 创建节点
+			如果 元素i 是 数组
+				同本分支
+			如果 元素i 是 标量
+				同标量分支
+			调用 makeTreeView();
+	如果 jsonValue 是 标量
+		直接跳过（什么也不做）
+}
+```
+### 通过路径表建立索引树
+已知 MVC 中有一个角色机制，就是为了保证数据和视图分离
+每一个 item 都有 `.data` 和 `.setData` 两个函数，具体原型如下
+```cpp
+QVariant QStandardItem::data(int role=Qt::UserRole + 1)
+void QStandardItem::setData(QVariant data, int role=Qt::UserRole + 1)
+```
+分别是：用什么身份取得对应的数据 和 将什么数据存入条目中的什么身份中
+我们的材料是：
+- 一张路径表，其中记录了所有容器的路径
+- 模型自带的初始不可见根节点，作为起始点
+- 层级深度
+
+伪代码设计：
+```cpp
+输入 (QStandardItem* parentItem
+	,const QList<QStringList>& pathSheet
+	,int depth = 1
+	)
+{
+	遍历 pathSheet 中的所有 path
+		如果 depth != path.size()
+			continue;
+		创建 childItem 
+		将 path 以 pathRole 写入 item
+		进行下一次调用，输入 (childItem, pathSheet, depth+1)
+		把 item 挂在 parentItem 上
+}
+```
+这样的设计好看还容易理解，但是有个最大的问题：
+
+> 就是每次都得重新遍历一遍整个表，最后行为正不正常全看表有没有好好建
+
+
+
+
+## 废弃的伪代码设计
+
+### 草稿：路径访问
+假设我们要访问 /operator/name/cn.str 
+*(".xxx"后缀指代类型，不由调用者确定，我写在这只是告诉我自己是这个种类而已)*
+下面是伪代码
+```cpp
+//调用的时候传入 
+//( rootValue , 一串存着一条 PathNode 的路径 path, receiverJsonValue, 列表大小, ！不要传 depth！ )
+//时刻注意，递归的关注点是本层 n 和下一层 n+1 或 n-1
+//传递参数的时候确实把整条链给传进去了，但是函数本身不需要也不应该关注整棵树
+
+//函数还有一些保护机制没做好，~~还得加上 QJsonArray 支持~~ 加上了，原理上已经能访问任意路径下的资源了
+struct PathNode                                             // segment 这个单词我比较陌生，改成 Node
+{
+public:
+    enum class PathType{
+        key,                                                // 键，字符串
+        index,                                              // 数组下标，数字
+    };
+    PathType type = PathType::key;                                       // 判断类型
+    QString key; 
+    int index = -1;
+
+    static PathNode fromKey(const QString setKey);
+    static PathNode fromIndex(const int setIndex);
+};
+
+using JsonPath = QList<PathNode>
+
+bool getAt(const QJsonValue& srcValue
+			, JsonPath& location
+			, QJsonValue& receiver
+			, const int maxDepth = location.size()
+			// 任意给定原则：路径深度在没确定前是任意的，但是一旦给了，在一定条件下就不能再变
+			// 尴尬的是，C++的默认值不让用参数列表里的变量，所以这里的默认值只能手动传进去了
+			, int depth=0
+			, QString* err = nullptr)
+{
+//headAt 是一个先锋函数，在拉取对应资源之前先问问在不在
+	if( headAt(location) ){
+		404 NOT FOUND！Json
+		if(err){
+			把错误信息报给err
+		}
+	}
+	if( depth > maxDepth){
+		出事了！因为一些意外原因走得太深了，需要查一下
+		if(err){
+			把错误信息报给err
+		}
+	}
+	//你说……这块遍历用 switch-case 能不能挤出一点性能
+	如果 srcValue 是 QJsonObject
+		转化 srcValue 为 QJsonObject 到 srcObj
+		令 recValue = srcObj.value(location.at(depth).key())	// rec == recurse v.递归
+		调用 getAt( recValue, [depth+1 或 ++depth] )
+		
+	否则 如果 srcValue 是 QJsonArray
+		转化 srcValue 为 QJsonArray 到 srcArr
+		令 recValue = srcArr.at(location.at(depth).index())
+		调用 getAt( recValue, depth+1 )
+	否则
+		根据 srcValue.type() 
+			QJsonValue::String:
+			QJsonValue::Double:
+			//.....
+				丢给 receiver ，解析？之后再说
+			都不匹配？
+				返回 false
+				if(!err){
+					把错误信息报给err
+				}
+		返回 true
+	return true;
+}
+//目前这个函数还只能是 headAt，~~还没有把读到的值带出来~~ 现在带出来了
+//headAt 函数也行，写个不是坏事。 用 "head" 是参考了 HTTP 的 HEAD 方法
+```

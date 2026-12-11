@@ -16,7 +16,7 @@ namespace{                                                  // BEGIN
 void printJsonPath(const JsonPath& path){
     QString pathMessage = QStringLiteral("/");
     for (PathNode node : path){
-        if (node.type == PathNode::PathType::key){
+        if (node.type == JsonIO::PathType::key){
             pathMessage = pathMessage + node.key + '/';
           }else{
               pathMessage = pathMessage + QString::number(node.index) + '/';
@@ -183,7 +183,7 @@ QJsonValue replaceAt(
     auto nowNode = location.at(depth);
 
     // 下面每一步都先做检查再赋值
-    if (nowNode.type == PathNode::PathType::key){
+    if (nowNode.type == JsonIO::PathType::key){
         if (!srcValue.isObject()){
             if(responseCode){
                 *responseCode = Responses::WrongType;
@@ -396,7 +396,7 @@ QJsonValue JsonIO::removeAt ( const QJsonValue& srcValue
     auto valueBottomP = valueAt( srcValue, locationP, responseCode);
     switch (valueBottomP.type()){
         case (QJsonValue::Object) :{
-            if (location.last().type != PathNode::PathType::key){
+            if (location.last().type != PathType::key){
                 if (responseCode){
                     *responseCode = Responses::WrongType;
                   }
@@ -415,10 +415,10 @@ QJsonValue JsonIO::removeAt ( const QJsonValue& srcValue
 					return srcValue;
                 }
           }
-        case (QJsonValue::Array) :{
+		case (QJsonValue::Array) :{
             auto recArr = valueBottomP.toArray();
             if (int idx =location.last().index; (idx <= recArr.size()-1) && idx >= 0){
-                if (location.last().type != PathNode::PathType::index){
+                if (location.last().type != PathType::index){
                     if (responseCode){
                         *responseCode = Responses::WrongType;
                       }
@@ -435,15 +435,32 @@ QJsonValue JsonIO::removeAt ( const QJsonValue& srcValue
                   return srcValue;
                 }
           }
-        default :{
+		default :{
             if (responseCode){
-                *responseCode = Responses::NotFound;
+                *responseCode = Responses::Forbbidon;
               }
 			qDebug() << "本编辑器不支持删除标量";
             return srcValue;
           }
       }
 }
+
+JsonPath JsonIO::subPath ( const JsonPath& parentPath, KeyOrIndex subNode )
+{
+	auto tempParentPath = parentPath;
+	switch (subNode.type){
+		case JsonIO::PathType::key:{
+			tempParentPath.append(PathNode::fromKey(subNode.key));
+			return tempParentPath;
+		}
+		case JsonIO::PathType::index:{
+			tempParentPath.append(PathNode::fromIndex(subNode.index));
+			return tempParentPath;
+		}
+	}
+	return parentPath;                                         // 兜底，如果出现错误就返回原来的路径
+}
+
 
 // -------------------------------------------------------------------------------------------------------------
 // ---------------------------------------------------Docs-------------------------------------------------BEGIN
@@ -467,15 +484,15 @@ JsonIO::Docs::Docs(const QString& filePath){
 JsonIO::Docs::dataSet JsonIO::Docs::add (const QString& whatName, const QJsonValue& whatValue, const JsonPath& toWhere )
 {
 	dataSet results;
-	results.value = creatAt(rootObj, toWhere, whatName, whatValue, &results.resposeCode);
+	results.value = creatAt(rootObj, toWhere, whatName, whatValue, &results.responseCode );
 	rootObj = results.value.toObject();
 	return results;
 }
 
-JsonIO::Docs::dataSet JsonIO::Docs::get ( const JsonPath& location )
+JsonIO::Docs::dataSet JsonIO::Docs::get ( const JsonPath& location ) const
 {
 	dataSet result;
-	result.value = valueAt(rootObj, location, &result.resposeCode);
+	result.value = valueAt(rootObj, location, &result.responseCode );
 	return result;
 }
 
@@ -483,7 +500,7 @@ JsonIO::Docs::dataSet JsonIO::Docs::get ( const JsonPath& location )
 JsonIO::Docs::dataSet JsonIO::Docs::remove ( const JsonPath& what )
 {
 	dataSet result;
-	result.value = removeAt(rootObj, what, &result.resposeCode);
+	result.value = removeAt(rootObj, what, &result.responseCode );
 	rootObj = result.value.toObject();
 	return result;
 }
@@ -491,29 +508,22 @@ JsonIO::Docs::dataSet JsonIO::Docs::remove ( const JsonPath& what )
 JsonIO::Docs::dataSet JsonIO::Docs::replace ( const QJsonValue& whatValue, const JsonPath& toWhere )
 {
 	dataSet result;
-	result.value = replaceAt(rootObj, toWhere, whatValue,toWhere.size(), &result.resposeCode);
+	result.value = replaceAt(rootObj, toWhere, whatValue,toWhere.size(), &result.responseCode );
 	rootObj = result.value.toObject();
 	return result;
 }
 
 void JsonIO::Docs::setRoot ( const QString& filePath )
 {
-	 Responses responseCode;
-	 rootObj = load(filePath, &responseCode).toObject();
-	switch (responseCode){
-		case Responses::ExpextedError:
-		case Responses::NotFound:
-		case Responses::NotAnObject:
-		case Responses::Forbbidon:
-			isOK = false;
-			break;
-		default:
-			isOK = true;
-			break;
+	Responses responseCode;
+	auto bufferObj = load(filePath, &responseCode).toObject();
+	if(responseCode != Responses::OK){
+		return ;
 	}
+	rootObj = bufferObj;
 }
 
-bool JsonIO::Docs::saveTo ( const QString& filePath )
+bool JsonIO::Docs::saveTo ( const QString& filePath ) const
 {
 	Responses responseCode;
 	JsonIO::saveTo(filePath, rootObj, &responseCode);

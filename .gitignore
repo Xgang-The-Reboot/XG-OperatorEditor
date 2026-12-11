@@ -1,1 +1,4 @@
 build/
+DesignMaterials/
+.kdev4/
+ExampleSave.json
