@@ -3,9 +3,6 @@
 #include "LogicParts/jsonUtils/jsonio.hpp"
 
 #include <QStandardItemModel>
-#include <QSplitter>
-#include <QPushButton>
-
 
 // 构造函数
 XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
@@ -16,13 +13,6 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 	// 所以如果不满意可以在这一行代码之后再写代码覆盖默认初始化
     editor_UI->setupUi(this);
 }
-
-bool XG_OperatorEditor::setRootObject ( const QJsonObject& rootObj )
-{
-	this->rootObj = rootObj;
-	return true;
-}
-
 
 XG_OperatorEditor::~XG_OperatorEditor() = default;
 

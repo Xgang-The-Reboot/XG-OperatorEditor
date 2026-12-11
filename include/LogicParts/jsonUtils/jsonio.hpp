@@ -44,6 +44,17 @@ public:
     static PathNode fromKey(const QString setKey);
     static PathNode fromIndex(const int setIndex);
     
+    inline bool operator == (const PathNode& another_PathNode) const
+    {
+		return 
+			type == another_PathNode.type &&
+			key == another_PathNode.key && 
+			index == another_PathNode.index ;
+	}
+	inline bool operator != (const PathNode& another_PathNode) const
+	{
+		return !(*this == another_PathNode);
+	}
 };
 using JsonPath = QList<PathNode>;                            // 让 JsonPath 成为一个类型别名，
 using  JsonPathSheet = QList<JsonPath>;                     // 这个是存储路径的表
