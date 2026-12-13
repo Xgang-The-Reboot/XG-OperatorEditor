@@ -12,6 +12,7 @@ qt_add_executable(xg-operatoreditor
 target_include_directories(xg-operatoreditor PRIVATE
     ${PROJECT_SOURCE_DIR}/include
 )
+target_compile_options(xg-operatoreditor PRIVATE -Wall -Wextra)
 
 # Use the Widgets module from Qt 6.
 target_link_libraries(xg-operatoreditor PRIVATE
