@@ -89,6 +89,17 @@ namespace schema{                                           // shema BEGIN
 using templateSchema::editType;
 using templateSchema::itemProperty;
 
+// 这是一个综合表，目前仅用于翻译时的默认字典回退
+inline const QList<itemProperty> itemProperty_General{
+	{"contents", "内容", 999, editType::Indirect}, 
+	{"operator", "干员", 999, editType::Indirect}, 
+	{"archive", "档案", 999, editType::Indirect}, 
+	{"materials", "履历", 999, editType::Indirect}, 
+	{"voices", "语音记录", 999, editType::Indirect}, 
+	{"main", "主要", 999, editType::Indirect}, 
+	{"secrets", "密录", 999, editType::Indirect}, 
+};
+
 inline const QList<itemProperty> itemProperty_Basic{
 	{"basic", "基础信息", 999, editType::Indirect}, 
 	{"level", "星级", 0, editType::QComboBox}, 

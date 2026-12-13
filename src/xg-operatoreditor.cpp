@@ -23,6 +23,7 @@ void XG_OperatorEditor::init_Model()
    , testDoc.rootObject()
    , {}
    , UITree::makeChildPathTable(JsonIO::refreshRawData(testDoc.rootObject()), testDoc.rootObject()));
+   editor_Model->setHorizontalHeaderLabels({testDoc.get(templates_AK::path::archiveBasic).value.toObject().value("name").toObject().value("cn").toString()});
    editor_UI->operatorArchiveIndex->setModel(editor_Model);
 }
 

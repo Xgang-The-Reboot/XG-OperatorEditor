@@ -3,6 +3,14 @@
 #include "LogicParts/jsonUtils/jsontree_UI.hpp"
 
 namespace{                                                  // Anoymous BEGIN
+QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(const QList<templateSchema::itemProperty>& listOf_iP){
+	QHash<QString, templateSchema::itemProperty> resultHashTable;
+	for (const auto& iP : listOf_iP){
+	 resultHashTable[iP.key] = iP;
+   }
+	return resultHashTable;
+  }
+
 // 用来获取标题的，是 makeModel 的附属函数
 QString translate(
 	const QString& src_text
@@ -17,17 +25,29 @@ QString translate(
 	return translation;
 }
 
-// 现在这一块最大的问题是翻译系统，目前极度依赖硬编码，导致一不灵活二工作麻烦，如果能从外部加载字典就好了，对于纯翻译应该用不到各种条目属性，
-// 参考 crowdin ，人家的做法是根据不同的界面拆分出不同的 .po 翻译文件，逻辑上应该和我这个差不多，人家的字典是外部文件，我的是硬编码在源代码里
-// 至于硬编码问题，字典就是硬编码的，这个没的说，只是加载方式不一样，文件加载的方法是把业务源码和显示译文给解耦掉，字典放在程序资源中。
-// 同时不必担心一词多义的事情，因为 i18n 工作中说的字典键值对必须是一一对应的，从最开始的规定就要求必须出一个确定的译文给界面显示
-QHash<QString, templateSchema::itemProperty> dictFor(JsonIO::JsonPath path){
-	QHash<QString, templateSchema::itemProperty> result;
-	if (path == templates_AK::path::archiveBasic){
-		result = UITree::get_iP_Hash_For(templates_AK::schema::itemProperty_Basic);
+// 函数原理很简单，其实和在实验场中的那个“扫描式算法类似”，先确定层数对不对，这里的层数“对不对”指的是层数是否大于前缀，再确定前缀对不对，直接用 == 运算符就行了
+bool isUnder(const JsonIO::JsonPath& comparedPath, const JsonIO::JsonPath& prefixPath){
+	if (comparedPath.size() < prefixPath.size()){
+		return false;
 	}
-	if (path == templates_AK::path::archiveHealth){
-		result = UITree::get_iP_Hash_For(templates_AK::schema::itemProperty_Health);
+	if (!(comparedPath.mid(0, prefixPath.size()) == prefixPath)){
+		return false;
+	}
+	return true;
+}
+
+// DeepSeek 提示这里用的是相等比较，能跑，但是无法翻译到下面的内容，也就是说目前只能翻译一个标题，不能翻译一整个容器
+// 所以她提出 ~~(细节“她”)~~ 比较前缀来选择字典，这样就能实现一整个容器都能翻译了
+// 至于如何防止重复计算导致的无用性能损耗：用 static 关键字，这个关键字在函数定义内部用的时候就是告诉函数这个变量仅需要初始化一次，递归调用来了也改不掉
+QHash<QString, templateSchema::itemProperty> dictFor(const JsonIO::JsonPath& path){
+	QHash<QString, templateSchema::itemProperty> result;
+	if (isUnder(path, templates_AK::path::archiveBasic)){
+			result = get_iP_Hash_For(templates_AK::schema::itemProperty_Basic);
+	}else
+		if (isUnder(path, templates_AK::path::archiveHealth)){
+			result = get_iP_Hash_For(templates_AK::schema::itemProperty_Health);
+	}else {
+		return get_iP_Hash_For(templates_AK::schema::itemProperty_General);
 	}
 	return result;
 }
@@ -44,7 +64,7 @@ QString titleOf ( const QJsonValue& rootValue,const JsonIO::JsonPath& path )
             result = QStringLiteral("[%1]").arg(lastNode.index);
         }
     }else{
-        result = translate(lastNode.key, dictFor(path));                      // 这里以后接翻译系统
+        result = translate(lastNode.key, dictFor(path));
 	}
 	return result;
 }
@@ -94,14 +114,6 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 		}
 		const auto& parentPath = path.mid(0, path.size()-1);
 		resultHashTable[parentPath].append(path);                 // 自动处理分类关系，层数不对自动开新键值对
-	}
-	return resultHashTable;
-}
-
-QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(QList<templateSchema::itemProperty> listOf_iP){
-	QHash<QString, templateSchema::itemProperty> resultHashTable;
-	for (const auto& iP : listOf_iP){
-		resultHashTable[iP.key] = iP;
 	}
 	return resultHashTable;
 }

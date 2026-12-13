@@ -33,8 +33,6 @@ private:
 	void init_Model();
 	void init_EditorProperty();
 	
-	QHash<QString, templateSchema::itemProperty> HashOfHealth;
-	QHash<QString, templateSchema::itemProperty> HashOfBasic;
     JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);

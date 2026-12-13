@@ -33,9 +33,5 @@ namespace UITree{                                               // Ui BEGIN
 	  );
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
 
-
-
-	QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(QList<templateSchema::itemProperty> listOf_iP);
-
    QHash<QString, templates_AK::schema::itemProperty> dictOf(const JsonIO::JsonPath& container);
 }                                                           // END
