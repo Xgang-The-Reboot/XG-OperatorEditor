@@ -3,6 +3,7 @@
 # include <QStandardItem>
 # include <QStandardItemModel>
 # include <QHash>
+# include <QList>
 # include <QJsonValue>
 
 # include "jsonio.hpp"
@@ -32,13 +33,9 @@ namespace UITree{                                               // Ui BEGIN
 	  );
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
 
-	QString translate(
-	 const QString& src_text
-   , const QHash<QString, templates_AK::schema::itemProperty>& dictionary 
-   );
+
+
+	QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(QList<templateSchema::itemProperty> listOf_iP);
 
    QHash<QString, templates_AK::schema::itemProperty> dictOf(const JsonIO::JsonPath& container);
-	
-	// 下面这些目前设计是不对外公开的辅助函数
-	void get_iP_Hash_From();
-}                                                           // Ui END
+}                                                           // END

@@ -3,7 +3,10 @@
 
 #include <QMainWindow>
 #include <QStandardItemModel>
+#include <QHash>
 #include <memory>
+
+# include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 # include "LogicParts/jsonUtils/jsonio.hpp"
 # include "LogicParts/jsonUtils/jsontree_UI.hpp"
 
@@ -30,10 +33,12 @@ private:
 	void init_Model();
 	void init_EditorProperty();
 	
+	QHash<QString, templateSchema::itemProperty> HashOfHealth;
+	QHash<QString, templateSchema::itemProperty> HashOfBasic;
     JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);
+	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
-    //让这个逻辑类持有一个能与UI通信的对象（指向 Ui::XG_OperatorEditor 的智能指针对象）
 };
 
 #endif // XG_OPERATOREDITOR_H
