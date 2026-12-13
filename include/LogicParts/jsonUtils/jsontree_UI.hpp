@@ -9,13 +9,13 @@
 # include "jsonio.hpp"
 # include "templateConstPath_ARKNIGHTS.hpp"
 
-/*--------------------------------------------------------------------*\
- * 文档声明：
- * 本源码及配套 .cpp 源码依据名称规范是专门用于建立树视图（主页面左方树状导航栏）的，
- * 关于右侧编辑区，则由 editArea 管理
- * 
- * 所有与 editor_ui 有交互的函数均被放在 xg-operatoreditor.hpp/cpp 姊妹文件中
- *--------------------------------------------------------------------*/
+/*---------------------------------------------------------------------*\
+ * 文档声明：                                                            *
+ * 本源码及配套 .cpp 源码依据名称规范是专门用于建立树视图（主页面左方树状导航栏）的 *
+ * 关于右侧编辑区，则由 editArea 管理                                       *
+ *                                                                      *
+ * 所有与 editor_ui 有交互的函数均被放在 xg-operatoreditor.hpp/cpp 姊妹文件中 *
+\*---------------------------------------------------------------------*/
 
 // 依旧先用 Ui 命名空间包裹
 namespace UITree{                                               // Ui BEGIN
@@ -33,5 +33,5 @@ namespace UITree{                                               // Ui BEGIN
 	  );
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
 
-   QHash<QString, templates_AK::schema::itemProperty> dictOf(const JsonIO::JsonPath& container);
+	// 这里原来有个 dictOf ，但是没啥意思，现在成为了匿名辅助函数了 
 }                                                           // END

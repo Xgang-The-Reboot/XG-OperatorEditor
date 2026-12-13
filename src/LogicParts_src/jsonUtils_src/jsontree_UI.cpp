@@ -1,6 +1,7 @@
 #include "LogicParts/templates.hpp"
 #include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 #include "LogicParts/jsonUtils/jsontree_UI.hpp"
+#include <climits>
 
 namespace{                                                  // Anoymous BEGIN
 QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(const QList<templateSchema::itemProperty>& listOf_iP){
@@ -25,8 +26,6 @@ QString translate(
 	return translation;
 }
 
-// 函数原理很简单，其实和在实验场中的那个“扫描式算法类似”，先确定层数对不对，这里的层数“对不对”指的是层数是否大于前缀长度
-// ，再确定前缀对不对，直接用 == 运算符就行了
 bool isUnder(const JsonIO::JsonPath& comparedPath, const JsonIO::JsonPath& prefixPath){
 	if (comparedPath.size() < prefixPath.size()){
 		return false;
@@ -37,15 +36,15 @@ bool isUnder(const JsonIO::JsonPath& comparedPath, const JsonIO::JsonPath& prefi
 	return true;
 }
 
-QHash<QString, templateSchema::itemProperty> iP_Hash_For_Basic(){
+const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_Basic(){
 	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Basic);
 	return result;
 }
-QHash<QString, templateSchema::itemProperty> iP_Hash_For_Health(){
+const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_Health(){
 	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Health);
 	return result;
 }
-QHash<QString, templateSchema::itemProperty> iP_Hash_For_General(){
+const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_General(){
 	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_General);
 	return result;
 }
@@ -82,7 +81,30 @@ QString titleOf ( const QJsonValue& rootValue,const JsonIO::JsonPath& path )
 	}
 	return result;
 }
-// 所以 ANSI 到底规定了个什么狗屎缩进？挤一块根本看不清哪是哪
+
+// 不像是能够使人能写出来的代码，我在头晕的时候瞎写的，不知道什么时候有用，先留着吧。
+// 可能作用让大肥鱼点出了，但是我不理解，所以这个函数对我来说暂时没意义，先用无意义名称占个位置
+JsonIO::JsonPathSheet func0xAA(
+	const JsonIO::JsonPath& containerLocation
+  ){
+	JsonIO::JsonPathSheet result;
+	const auto refDict = dictFor(containerLocation);
+	for (const auto& v : refDict){                             // 我知道是不定顺序的，但本来这里的数据就是没顺序的
+		result.append(JsonIO::subPath(containerLocation, v.key));
+	}
+	
+	auto orderOf = [&](const JsonIO::JsonPath& path){
+		const auto it = refDict.constFind(path.last().key);
+		return it != refDict.constEnd() ? it->order : INT_MAX;
+	};
+	
+	std::stable_sort(result.begin(), result.end(), 
+	[&orderOf](const JsonIO::JsonPath& pA, const JsonIO::JsonPath& pB){
+		return orderOf(pA) < orderOf(pB);
+		}
+   );
+	return result;
+}
 
 
 }                                                           // Anoymous END
@@ -97,13 +119,14 @@ void makeModel(
   , const QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet>& relativeHashTable
   ){
 	const auto& it = relativeHashTable.constFind(parentPath);
+	
 	if (it != relativeHashTable.constEnd()){
 		const auto& childPath_s = it.value();
+		
 		for (const auto& childPath : childPath_s){
 			QString itemTitle = titleOf(rootValue, childPath);
 			QStandardItem* childItem = new QStandardItem(itemTitle);
 	
-	// 宏声明只能实现注册这个类型，但是不能实现自动隐式转换，如果没有别人教我真不知道有这回事
 			childItem->setData(QVariant::fromValue(childPath), PathRole);
 			parentItem->appendRow(childItem);
 			makeModel(childItem,rootValue, childPath, relativeHashTable);
