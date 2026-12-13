@@ -207,7 +207,7 @@ public:
 public:
 	explicit Docs(const QString& filePath);
 	void setRoot(const QString& filePath);                     // 这个函数的作用和构造函数一样，只不过是能随时用的
-	inline QJsonObject rootObject() const
+	inline QJsonObject rootObject() const                      // 我甚至都不知道我这个 inline 是怎么想起来要加的，但总之不是坏事
 	{
 		return rootObj;
 	}

@@ -22,7 +22,7 @@ namespace UITree{                                               // Ui BEGIN
 	// 先用 空壳 把所有需要干的事情写出来
 	enum ItemRoles{
 		PathRole = Qt::UserRole + 1, 
-		TypeRole,                                                 // 这个是条目对应的Json数据类型，现在做核心工作可以先不用，之后要是做一些增强功能（比如高亮）可能会用到
+		TypeRole,                                                 // 这个是条目对应的Json数据类型，现在做核心工作可以先不用，之后要是做一些增强功能（比如语法高亮）可能会用到
 	};
 	
 	void makeModel(
