@@ -508,3 +508,72 @@ std::stable_sort(first,last,compareCondition)
  |
 标量 -- | 统一处理 -- | 
 ```
+## Qt 的哈希计算
+是 QHash/QSet 等存储桶能快速定位的关键，一般使用 qHash() 函数来进行，这是一个模板函数，官方声明是这样的：
+```cpp
+template <typename Enum, std::enable_if_t<std::is_enum_v<Enum>, bool> = true>
+size_t qHash(Enum key, size_t seed = 0)
+```
+暂时还看不懂这个模板函数是怎么声明的，现在只需要会用就行了
+qHash 的实现依赖于 所比较类的 `operator==()` 运算符重载，目的是保证当 `A==B` 的时候一定有 `qHash(A)==qHash(B)`
+
+它接受一个当前类的 key （也就是要拿来当做 QHash 键的那个），一个无符号整数 seed （默认是0），返回一个无符号整数，也就是计算出来的哈希值
+
+**哈希值是什么？**
+先看看这样一个哈希值(SHA-256)：`5c43ae5c966b9f8edbc534f1c78b4530f39d6d84814a524754990dc70cf5db3d`
+这是我从画的一个画的源文件中计算出来的（没啥意思，因为那幅画我还没画完，哈希值迟早要变）
+为什么明明 qHash 返回的值是一个无符号整数，但是这里却出现了英文字母？
+仔细观察，英文字母只有 `abcdef` 6 种。所以很明显，这里显示的是*16进制*
+
+**如何使用？**
+就项目中的 PathNode 类来说吧（结构也是类）
+```cpp
+enum class NodeType{
+	key,
+	index
+};
+struct PathNode{
+	NodeType type=NodeType::key;
+	QString key="";
+	int index=-1;
+	
+public:
+	inline operator==(const PathNode& anotherNode) const
+	{
+		return type==anotherNode.type &&
+					key==anotherNode.key &&
+					index==anotherNode.index ;
+	}
+	
+	inline operator!=(const PathNode& anotherNode) const
+	{
+		return !(*this==anotherNode);
+	}
+};
+
+```
+那么就可以在里面这么加上 qHash 函数
+其中的要点
+- 最好让所有元素都参与哈希值计算，以保证充分的哈希混合，防止撞桶
+- 涉及基本类型（包括 Qt 重新实现的基本类型的 qHash）需要用 `::` 
+- 相反，如果不涉及基本类型，也就是 *自己设计的 qHash* ，那就不需要加 `::` ，让编译器从内向外找自己实现好的
+- 必须在要算哈希的类外面，是自由函数，否则要用的时候找不到很麻烦
+
+```cpp
+inline qHash(const PathNode& key, size_t seed=0) noexcept
+{
+	seed= ::qHash(key.type,seed);
+	seed= ::qHash(key.key,seed);
+	seed= ::qHash(key.index,seed);
+	return seed;
+}
+```
+
+至于内部怎么算的，这就不是我们要管的了
+
+**关于 "::" 运算符**
+初次见到这个让我很迷惑，在大肥鱼的帮助下多少理解了
+> 自己实现的，不要加；在全局实现好的，加上
+
+因为编译器默认是按照“就近原则”找函数的，如果把上面的 `::` 去掉的话就会出现自调用，变成死循环，加上 `::` 就是告诉编译器从全局空间找，Qt 的基本类型 qHash 就是放在全局内建好直接用的
+全局空间是什么？就是没有被任何命名空间包裹住的区域

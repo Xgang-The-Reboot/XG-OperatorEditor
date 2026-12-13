@@ -8,6 +8,7 @@
 #include <QString>
 #include <QList>
 #include <QJsonParseError>
+#include <QHash>
 
 /**
 * @brief 
@@ -21,8 +22,6 @@
 * 封装了一个 Doc 类，用于管理多个 Json 文档，更多内容请看 “Doc 类使用说明”
 * 
 */
-// 不是哥们，这里的文档声明用的 HTML 啊？？
-
 
 
 namespace JsonIO {
@@ -55,11 +54,22 @@ public:
 	{
 		return !(*this == another_PathNode);
 	}
+	
+	
+// ------------------------------------------------------------路径节点 END
 };
 using JsonPath = QList<PathNode>;                            // 让 JsonPath 成为一个类型别名，
 using  JsonPathSheet = QList<JsonPath>;                     // 这个是存储路径的表
 
-// ------------------------------------------------------------路径节点 END
+// 这个函数只实现了节点的哈希，还不能实现路径的哈希
+inline size_t qHash(const PathNode& node, size_t seed = 0) noexcept
+{
+	seed = ::qHash(static_cast<int>(node.type), seed);
+	return node.type == PathType::key ? 
+			::qHash(node.key, seed)
+			:  ::qHash(node.index, seed);
+}
+
 
 QJsonValue load(
 	const QString& filePath
@@ -95,8 +105,7 @@ QJsonValue removeAt(
   ,Responses* responseCode=nullptr
   );
 
-// 创建一个辅助结构来实现自动插入节点;
-// 有什么法子能让这个结构不被公开出去，毕竟可比 PathNode 危险
+
 // 这和 PathNode 有什么区别吗？
 // 有，那就是允许隐式转化。
 // 看来隐式转化在使用合理的情况下可以简化函数的使用
