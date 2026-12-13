@@ -83,6 +83,7 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 
 
 // 该函数用于遍历Json结构拿路径表，方便之后建树
+// 需要注意这个函数建立的是除了 "_meta" "declaration" 的 全量路径表，包括容器和标量
 bool goJson ( const QJsonValue& rootV,JsonPath& nowPath, JsonPathSheet& pathSheet, int depth = 0)
 {
 	if (depth>32){
@@ -93,8 +94,8 @@ bool goJson ( const QJsonValue& rootV,JsonPath& nowPath, JsonPathSheet& pathShee
 		// 如果是Json对象，那就应该继续向下
 		const QJsonObject rootObj = rootV.toObject();
 		for( auto it = rootObj.constBegin();it != rootObj.constEnd();it++ ){
-			if(it.key() == "_meta"){
-		continue;
+			if(it.key() == "_meta" || it.key() == "declaration"){
+				continue;
 			}
 			nowPath.append(PathNode::fromKey(it.key()));
 			if(!goJson(it.value(),nowPath, pathSheet, depth+1)){
@@ -110,10 +111,10 @@ bool goJson ( const QJsonValue& rootV,JsonPath& nowPath, JsonPathSheet& pathShee
 			nowPath.append(PathNode::fromIndex(i));
 			if(!goJson(arr.at(i),nowPath, pathSheet, depth+1)){
 				return false;
-				}
-			nowPath.removeLast();
 			}
+			nowPath.removeLast();
 		}
+	}
 	return true;
 }
 

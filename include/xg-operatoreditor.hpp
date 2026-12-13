@@ -3,8 +3,9 @@
 
 #include <QMainWindow>
 #include <QStandardItemModel>
-
 #include <memory>
+# include "LogicParts/jsonUtils/jsonio.hpp"
+# include "LogicParts/jsonUtils/jsontree_UI.hpp"
 
 /* 
  * 文档声明：
@@ -28,7 +29,9 @@ public:
 private:
 	void init_Model();
 	void init_EditorProperty();
-	QStandardItemModel editor_Model;
+	
+    JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);
+	QStandardItemModel* editor_Model = new QStandardItemModel(this);
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
     //让这个逻辑类持有一个能与UI通信的对象（指向 Ui::XG_OperatorEditor 的智能指针对象）
 };

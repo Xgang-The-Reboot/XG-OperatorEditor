@@ -207,6 +207,10 @@ public:
 public:
 	explicit Docs(const QString& filePath);
 	void setRoot(const QString& filePath);                     // 这个函数的作用和构造函数一样，只不过是能随时用的
+	inline QJsonObject rootObject() const
+	{
+		return rootObj;
+	}
 	
 	dataSet get(const JsonPath& location) const;
 	dataSet add(const QString& whatName, const QJsonValue& whatValue, const JsonPath& toWhere);
@@ -221,6 +225,6 @@ private:
 };
 }                                                           // 命名空间结束标志
 
+
 // 元信息必须是全局声明，所以把它搬到最底下来了
 Q_DECLARE_METATYPE(JsonIO::JsonPath);
-

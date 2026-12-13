@@ -1,6 +1,6 @@
 #include "xg-operatoreditor.hpp"
 #include "ui_xg-operatoreditor.h"
-#include "LogicParts/jsonUtils/jsonio.hpp"
+
 
 #include <QStandardItemModel>
 
@@ -9,11 +9,28 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
     : QMainWindow(parent)
     , editor_UI(new Ui::XG_OperatorEditor)
 {
-	// 这个函数对应的代码是根据 .ui 文件自动生成的，内置了一些 UI 控件初始化
-	// 所以如果不满意可以在这一行代码之后再写代码覆盖默认初始化
     editor_UI->setupUi(this);
+    init_Model();
+    init_EditorProperty();
 }
 
 XG_OperatorEditor::~XG_OperatorEditor() = default;
+
+void XG_OperatorEditor::init_Model()
+{
+	UITree::makeModel(
+	 editor_Model->invisibleRootItem()
+   , testDoc.rootObject()
+   , {}
+   , UITree::makeChildPathTable(JsonIO::refreshRawData(testDoc.rootObject()), testDoc.rootObject()));
+   editor_UI->operatorArchiveIndex->setModel(editor_Model);
+}
+
+void XG_OperatorEditor::init_EditorProperty()
+{
+	editor_UI->operatorArchiveIndex->expandAll();
+	editor_UI->operatorArchiveIndex->setEditTriggers(QAbstractItemView::NoEditTriggers);
+}
+
 
 #include "moc_xg-operatoreditor.cpp"
