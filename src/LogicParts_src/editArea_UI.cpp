@@ -5,7 +5,7 @@
 #include <QLabel>
 
 #include <QLineEdit>
-#include <QTextEdit>
+#include <QPlainTextEdit>
 #include <QCheckBox>
 #include <QSpinBox>
 #include <QDoubleSpinBox>
@@ -67,8 +67,8 @@ namespace{                                                  // Anoymous BEGIN
 					return ;
 				}
 				case templateSchema::editType::QTextEdit :{
-					QTextEdit* textEdit = new QTextEdit(formHost);
-					textEdit->setText(itOf_Object.value().toString());
+					QPlainTextEdit* textEdit = new QPlainTextEdit(formHost);
+					textEdit->appendPlainText(itOf_Object.value().toString());
 					formLayout->addRow(label, textEdit);
 					return ;
 				}
@@ -111,8 +111,8 @@ namespace{                                                  // Anoymous BEGIN
 		// 默认回退情况：
 		switch (itOf_Object.value().type()){
 			case QJsonValue::String :{                               // 方案解释：字符串但是不清楚多大，默认用大块的 textEdit 兜底
-				QTextEdit* textEdit = new QTextEdit(formHost);
-				textEdit->setText(itOf_Object.value().toString());
+				QPlainTextEdit* textEdit = new QPlainTextEdit(formHost);
+				textEdit->appendPlainText(itOf_Object.value().toString());
 				formLayout->addRow(label, textEdit);
 				return ;
 			}
