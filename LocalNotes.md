@@ -585,3 +585,5 @@ inline qHash(const PathNode& key, size_t seed=0) noexcept
 一个*控件*包括如下组成元素
 - 
 - 
+
+## 用模板函数还是 switch-case ？

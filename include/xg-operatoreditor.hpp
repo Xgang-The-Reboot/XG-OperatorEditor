@@ -33,7 +33,7 @@ public:
 private:
 	void init_Model();
 	void init_EditorProperty();
-	void redererProxy(const QModelIndex& item);
+	void rederProxy(const QModelIndex& item);
 	void checkDocLoad(const JsonIO::Docs& doc) const;
 	
     JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);

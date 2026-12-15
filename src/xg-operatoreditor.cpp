@@ -17,7 +17,7 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 	 editor_UI->operatorArchiveIndex->selectionModel()
    , &QItemSelectionModel::currentChanged
    , this
-   , &XG_OperatorEditor::redererProxy
+   , &XG_OperatorEditor::rederProxy
   );
 	  
 }
@@ -53,7 +53,8 @@ void XG_OperatorEditor::init_EditorProperty()
 	editor_UI->operatorArchiveIndex->setEditTriggers(QAbstractItemView::NoEditTriggers);
 }
 
-void XG_OperatorEditor::redererProxy(const QModelIndex& item)
+// 开一个代理函数，因为直接把 EditAreaUI 的 render 函数带过来根本没法用，这个代理函数用于适配 connect
+void XG_OperatorEditor::rederProxy(const QModelIndex& item)
 {
 	EditAreaUI::render(
 	 item.data(UITree::PathRole).value<JsonIO::JsonPath>()

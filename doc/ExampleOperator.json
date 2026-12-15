@@ -1,0 +1,151 @@
+{
+	".declaration" : {
+		".meta" : {
+			"isDisplay" : false,
+			"writingPolicy" : 0
+		},
+		"isFor_XG-editor" : true,
+		"templateType" : "ARKNIGHTS",
+		"schemaVersion" : 1,
+		"templateVersion" : "0.0.1",
+		"author" : "Xgang",
+		"link" : "https://xgang-the-reboot.top"
+	},
+	"operator" : {
+		".meta" : {
+			"isDisplay" : true,
+			"writingPolicy" : 1
+		},
+		"basic" : {
+			"level" : 6,
+			"name" : {
+				".meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"cn" : "纳兹莫特",
+				"en" : "Nozmot",
+				"jp" : "",
+				"ko" : ""
+			},
+			"code" : {
+				".meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"cn" : "纳兹莫特",
+				"en" : "Nozmot",
+				"jp" : "",
+				"ko" : ""
+			},
+			"sex" : "男",
+			"fightingExp" : "无战斗经验",
+			"born" : "？？？",
+			"from" : "拉特兰",
+			"belongTo" : "拉特兰",
+			"race" : "萨卡兹",
+			"height" : 179,
+			"birthday" : {
+				".meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"year" : 1100,
+				"month" : 3,
+				"day" : 23
+			}
+		},
+		"archive" : {
+			".meta" : {
+				"isDisplay" : true,
+				"writingPolicy" : 1
+			},
+			"health" : {
+				".meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"isAffected" : true,
+				"mergeRate" : 0,
+				"isCRYstalized" : false,
+				"CRYstalizition" : 0.13,
+				"physicStrength" : 2,
+				"flexible" : 2,
+				"physicTolerance" : 1,
+				"tacticalPlanning" : 0,
+				"tacticalSkill" : 0,
+				"originiumTolerance" : 4
+				},
+			"materials" : {
+				".meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 1
+				},
+				"main" : {
+					".meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 2
+					},
+					"contents" : [
+					{
+						".meta" : {
+							"isDisplay" : true,
+							"writingPolicy" : 1
+						},
+						"title" : "信赖 25" ,
+						"text" : "纳兹莫特的尾巴……平常总是会在地上拖着，而且很早就有人注意到……\n他的尾巴经常会跟着他的情绪做出反应，几乎没有任何一个萨卡兹会这样，\n反倒是佩洛族才有这样的习惯。"
+					},
+					{
+						".meta" : {
+							"isDisplay" : true,
+							"writingPolicy" : 1
+						},
+						"title" : "信赖 阿达希尔",
+						"text" : "正文在这里"
+					}
+					]
+				},
+				"secrets" : {
+					".meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 2
+					},
+					"contents" : [
+						{
+						".meta" : {
+							"isDisplay" : true,
+							"writingPolicy" : 1
+							},
+						"title" : "他的第一把铳",
+						"text" : "按照律法，每一位拉特兰公民成年后均可领取属于他们自己的铳，而荣获此荣誉的人……\n通常是萨科塔\n"
+						}
+					]
+				}
+			},
+			"voices" : {
+				".meta" : {
+					"isDisplay" : true,
+					"writingPolicy" : 2
+				},
+				"contents" : [
+					{
+					".meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 1
+					},
+					"title" : "标题",
+					"text" : "明日方舟"
+					},
+					{
+					".meta" : {
+						"isDisplay" : true,
+						"writingPolicy" : 1
+						},
+					"title" : "问候",
+					"text" : "早啊博士！唔……没什么要说的了……"
+					}
+				]
+			}
+		}
+	}
+}

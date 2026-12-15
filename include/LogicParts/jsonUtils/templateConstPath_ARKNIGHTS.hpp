@@ -102,10 +102,10 @@ inline const QList<itemProperty> itemProperty_General{
 
 inline const QList<itemProperty> itemProperty_Basic{
 	{"basic", "基础信息", 999, editType::Indirect}, 
-	{"level", "星级", 0, editType::QComboBox}, 
+	{"level", "星级", 0, editType::QSpinBox}, 
 	{"name", "真名", 1, editType::Indirect}, 
 	{"code", "代号", 2, editType::Indirect}, 
-	{"sex", "性别", 3, editType::QComboBox}, 
+	{"sex", "性别", 3, editType::QLineEdit}, 
 	{"fightingExp", "战斗经验", 4, editType::QLineEdit}, 
 	{"born", "出生地", 5, editType::QLineEdit}, 
 	{"from", "出身地", 6, editType::QLineEdit}, 
