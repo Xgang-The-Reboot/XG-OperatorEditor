@@ -147,7 +147,7 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 
 	void render(JsonIO::JsonPath containerPath, const JsonIO::Docs& doc, QWidget* formHost)
 	{
-	 
+		
 		QFormLayout* form = qobject_cast<QFormLayout*>(formHost->layout());
 		if (!form){                                               // 文档中提到如果没安装 layout 就会返回一个空指针
 			form = new QFormLayout(formHost);                        // 没安装就给人家装一个
@@ -184,31 +184,9 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 					continue;
 				}
 				creatWidget(it, refDict, formHost, form);
-				
-				
-	// 坏事了，字典里没有的东西干脆不创建控件了，更别提什么 auto 自动判断了，不过这不是什么大问题。
-	// 比起到处崩溃死循环，这个问题简直人畜无害，不就是字典不够大，不够全，加就是了，就是 dictFor 函数需要简单修一下逻辑
-	// 首先需要思考一下逻辑：
-	// 字典中查询不到的字段是不是应该直接拒绝创建控件？答案当然不是
-	// 所以我应该*不*进行这次判断，直接进入创建控件阶段，当开始创建控件的时候再检查，检查发现找不到就进入兜底阶段。而不应该是先检查是否有这个字段再进入控件创建阶段
-				// if (const auto& itOf_iP = refDict.constFind(it.key()); itOf_iP != refDict.constEnd()){
-				// 	const auto iP = itOf_iP.value();
-				// 	switch (iP.useType){
-				// 		case templateSchema::editType::QLineEdit :{
-				// 			auto* label = new QLabel(formHost);
-				// 			label->setText(UITree::translate(it.key(), refDict));
-				// 			label->setAlignment(Qt::AlignLeft);
-				// 			auto* lineEdit = new QLineEdit(formHost);
-				// 			lineEdit->setText(it.value().toString());
-				// 			form->addRow(label, lineEdit);
-		  // break;
-				// 		}
-				// 		default :{
-		  // break;                                                  // 暂时先啥都不干
-				// 		}
-					}
-				}
 			}
+		}
+	}
 
 }                                                           // EditAreaUI END
 
