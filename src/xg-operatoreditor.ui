@@ -98,7 +98,7 @@
    </attribute>
   </widget>
   <widget class="QStatusBar" name="statusBar"/>
-  <widget class="QDockWidget" name="dockWidget_2">
+  <widget class="QDockWidget" name="dock_TreeView">
    <attribute name="dockWidgetArea">
     <number>1</number>
    </attribute>

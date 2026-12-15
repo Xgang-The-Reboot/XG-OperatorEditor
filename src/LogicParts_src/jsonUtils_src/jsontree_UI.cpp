@@ -12,20 +12,6 @@ QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(const QList<templat
 	return resultHashTable;
 }
 
-// 用来获取标题的，是 makeModel 的附属函数
-QString translate(
-	const QString& src_text
-	, const QHash<QString, templateSchema::itemProperty>& dictionary 
-){
-	QString translation;
-	if (dictionary.contains(src_text)){
-		translation = dictionary.constFind(src_text).value().title;
-	}else{
-		translation = src_text;
-	}
-	return translation;
-}
-
 bool isUnder(const JsonIO::JsonPath& comparedPath, const JsonIO::JsonPath& prefixPath){
 	if (comparedPath.size() < prefixPath.size()){
 		return false;
@@ -49,19 +35,6 @@ const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_General(){
 	return result;
 }
 
-// DeepSeek 提示这里用的是相等比较，能跑，但是无法翻译到下面的内容，也就是说目前只能翻译一个标题，不能翻译一整个容器
-// 所以她提出 ~~(细节“她”)~~ 比较前缀来选择字典，这样就能实现一整个容器都能翻译了
-// 至于如何防止重复计算导致的无用性能损耗：用 static 关键字，这个关键字在函数定义内部用的时候就是告诉函数这个变量仅需要初始化一次，递归调用来了也改不掉
-const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
-	if (isUnder(path, templates_AK::path::archiveBasic)){
-			return iP_Hash_For_Basic();
-	}else
-		if (isUnder(path, templates_AK::path::archiveHealth)){
-			return iP_Hash_For_Health();
-	}else {                                                    // 最终回退：通用翻译字典
-		return iP_Hash_For_General();
-	}
-}
 QString titleOf ( const QJsonValue& rootValue,const JsonIO::JsonPath& path )
 {
 	QString result;
@@ -75,36 +48,11 @@ QString titleOf ( const QJsonValue& rootValue,const JsonIO::JsonPath& path )
             result = QStringLiteral("[%1]").arg(lastNode.index);
         }
     }else{
-        result = translate(lastNode.key, dictFor(path));
+        result = UITree::translate(lastNode.key, UITree::dictFor(path));
 	}
 	return result;
 }
-
-// 不像是人能写出来的代码，我在头晕的时候瞎写的，不知道什么时候有用，先留着吧。
-// 可能作用让大肥鱼点出了，但是我不理解，所以这个函数对我来说暂时没意义，先用无意义名称占个位置
-[[maybe_unused]] JsonIO::JsonPathSheet func0xAA(
-	const JsonIO::JsonPath& containerLocation
-  ){
-	JsonIO::JsonPathSheet result;
-	const auto refDict = dictFor(containerLocation);
-	for (const auto& v : refDict){                             // 我知道是不定顺序的，但本来这里的数据就是没顺序的
-		result.append(JsonIO::subPath(containerLocation, v.key));
-	}
-	
-	auto orderOf = [&](const JsonIO::JsonPath& path){
-		const auto it = refDict.constFind(path.last().key);
-		return it != refDict.constEnd() ? it->order : INT_MAX;
-	};
-	
-	std::stable_sort(result.begin(), result.end(), 
-	[&orderOf](const JsonIO::JsonPath& pA, const JsonIO::JsonPath& pB){
-		return orderOf(pA) < orderOf(pB);
-		}
-   );
-	return result;
-}
-
-
+// 删除了暂时没用的函数 func0xAA
 }                                                           // Anoymous END
 
 
@@ -124,7 +72,7 @@ void makeModel(
 		auto childPath_s = it.value();                     
 		
 		const auto& refDict = dictFor(parentPath);                // 默认回退对排序无影响
-		auto orderOf = [&refDict](const JsonIO::JsonPath& path){         // 不知道引用什么，那我先全部引用
+		auto orderOf = [&refDict](const JsonIO::JsonPath& path){  // 现在知道引用什么了，是 refDict 字典
 			if (const auto& v = path.last();v.type != JsonIO::PathType::key){
 				return v.index;                                              // 实验场中忽略了数组，这里需要加上，因为数组天然自带排序，按原先的数组的顺序就行
 			}
@@ -144,6 +92,7 @@ void makeModel(
 	
 			childItem->setData(QVariant::fromValue(childPath), PathRole);
 			parentItem->appendRow(childItem);
+			// 本来想着按照 KindRole 给左侧树状视图加标记做高亮，但是显然现在的核心功能用不到这个，先占个位置
 			makeModel(childItem,rootValue, childPath, relativeHashTable);
 		}
 	}
@@ -165,9 +114,35 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 			continue;                                                // 过滤掉非容器
 		}
 		const auto& parentPath = path.mid(0, path.size()-1);
-		// 上面必须是 .size()-1 多减了（比如 -2）就会出现整体错位，有一些被吞掉，少减了……直接整个树都没了
 		resultHashTable[parentPath].append(path);                 // 自动处理分类关系，层数不对自动开新键值对
 	}
 	return resultHashTable;
 }
+
+
+const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
+	if (isUnder(path, templates_AK::path::archiveBasic)){
+	 return iP_Hash_For_Basic();
+   }else
+	if (isUnder(path, templates_AK::path::archiveHealth)){
+	 return iP_Hash_For_Health();
+   }else {                                                    // 最终回退：通用翻译字典
+	   return iP_Hash_For_General();
+	 }
+  }
+
+// 用来获取标题的，是 makeModel 的附属函数
+QString translate(
+const QString& src_text
+, const QHash<QString, templateSchema::itemProperty>& dictionary 
+){
+	QString translation;
+	if (dictionary.contains(src_text)){
+	 translation = dictionary.constFind(src_text).value().title;
+   }else{
+	   translation = src_text;
+	 }
+	return translation;
+  }
+
 }                                                           // UITree END

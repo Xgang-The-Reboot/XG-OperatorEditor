@@ -30,7 +30,7 @@ void printJsonPath(const JsonPath& path){
 // 这个拿来查是不是合法文件
 bool isXG_EditorFile(QJsonObject rootObj)
 {
-	if(rootObj.value("declaration").toObject()
+	if(rootObj.value(".declaration").toObject()
 		.value("isFor_XG-editor").toBool()
 	){
 		return true;
@@ -94,7 +94,7 @@ bool goJson ( const QJsonValue& rootV,JsonPath& nowPath, JsonPathSheet& pathShee
 		// 如果是Json对象，那就应该继续向下
 		const QJsonObject rootObj = rootV.toObject();
 		for( auto it = rootObj.constBegin();it != rootObj.constEnd();it++ ){
-			if(it.key() == "_meta" || it.key() == "declaration"){
+			if(!JsonIO::isVisible(it.key())){
 				continue;
 			}
 			nowPath.append(PathNode::fromKey(it.key()));
@@ -481,6 +481,11 @@ JsonPath JsonIO::subPath ( const JsonPath& parentPath, KeyOrIndex subNode )
 		}
 	}
 	return parentPath;                                         // 兜底，如果出现错误就返回原来的路径
+}
+
+bool JsonIO::isVisible(const QString& key)
+{
+	return !key.startsWith(QLatin1Char('.'));
 }
 
 

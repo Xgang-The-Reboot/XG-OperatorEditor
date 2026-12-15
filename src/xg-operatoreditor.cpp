@@ -1,6 +1,6 @@
 #include "xg-operatoreditor.hpp"
 #include "ui_xg-operatoreditor.h"
-
+#include "LogicParts/editArea_UI.hpp"
 
 #include <QStandardItemModel>
 
@@ -10,8 +10,16 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
     , editor_UI(new Ui::XG_OperatorEditor)
 {
     editor_UI->setupUi(this);
+    checkDocLoad(testDoc);
     init_Model();
     init_EditorProperty();
+    connect(
+	 editor_UI->operatorArchiveIndex->selectionModel()
+   , &QItemSelectionModel::currentChanged
+   , this
+   , &XG_OperatorEditor::redererProxy
+  );
+	  
 }
 
 XG_OperatorEditor::~XG_OperatorEditor() = default;
@@ -44,6 +52,24 @@ void XG_OperatorEditor::init_EditorProperty()
 	editor_UI->operatorArchiveIndex->expandAll();
 	editor_UI->operatorArchiveIndex->setEditTriggers(QAbstractItemView::NoEditTriggers);
 }
+
+void XG_OperatorEditor::redererProxy(const QModelIndex& item)
+{
+	EditAreaUI::render(
+	 item.data(UITree::PathRole).value<JsonIO::JsonPath>()
+	, testDoc
+	, editor_UI->mainEditorView->widget()                      // scroolArea 本身不是控件，里面有一个控件结构
+   );
+}
+
+void XG_OperatorEditor::checkDocLoad(const JsonIO::Docs& doc) const
+	{
+	 if (doc.isOK){
+		 editor_UI->statusBar->showMessage("文档打开成功", 3000);
+	}else{
+		editor_UI->statusBar->showMessage("文档打开失败", 3000);        // 目前只能看有没有错，但是判断不了为什么错，因为路径不存在而打开失败其实是很常见的事情
+	}
+	}
 
 
 #include "moc_xg-operatoreditor.cpp"

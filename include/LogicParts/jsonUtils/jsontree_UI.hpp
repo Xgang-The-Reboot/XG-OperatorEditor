@@ -32,6 +32,13 @@ namespace UITree{                                               // Ui BEGIN
 		, const QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet>& relativeHashTable
 	  );
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
+	
+	const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path);
+	
+	QString translate(
+		const QString& src_text
+	, const QHash<QString, templateSchema::itemProperty>& dictionary 
+	);
 
-	// 这里原来有个 dictOf ，但是没啥意思，现在成为了匿名辅助函数了 
+	
 }                                                           // END

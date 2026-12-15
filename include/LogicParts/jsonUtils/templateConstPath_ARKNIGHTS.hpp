@@ -18,7 +18,7 @@
 namespace templates_AK{                                          // BEGIN
 namespace path{                                             // BEGIN
 // 模板文件路径肯定得继续留着（虽然不能是这个路径），到时候让模板文件作为程序内嵌资源的一部分分发出去
-inline const QString EXAMPLE_FILE = "/home/nozmot/projects/QT-projects/XG-OperatorEditor/DesignMaterials/ExampleOperator.json";
+inline const QString EXAMPLE_FILE = "../../doc/ExampleOperator.json";
 
 /* NOTICE
  * 此处存放的所有路径 对应的元素 都是被我指定好在同一个 scroolArea 显示的，

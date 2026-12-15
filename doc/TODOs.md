@@ -9,10 +9,6 @@
 - [x] 完结撒花
 
 ### 正式TODOs
-可以参考本手写文件
-![手写文件](../DesignMaterials/handWritingProjectStructure.png)
-感谢群友的指导
-![指导](../DesignMaterials/1795620658586.png)
 - [ ] 前置工作
 	- [x] 写一份标准 json 确定文档处理标准
 		- [x] 大致标准
@@ -21,6 +17,12 @@
 		不能详细，至少最后一个类必须用自己开发的编辑器包进去
 	- [x] 确定大致架构，并提前连接可能用到的库
 	- [ ] *（可选）把仓库丢到GitHub开源，方便大家跟踪开发状况*
+		- [ ] 选择协议：初步选择是 MIT/GPL 但是要说明只有代码部分是 GPL
+		- [ ] 数据脱敏
+			- [ ] 和群友的聊天记录是否无痕
+			- [ ] 示例模板文件是否增加上去
+			- [ ] 代码中写死的绝对路径怎么办（这是我最头疼的）
+		- [ ] 撰写 README
 	- [x] 确定要实现哪部分逻辑并用头文件的形式保存下来
 		- [x] jsonio -- Json读写处理，使用**Qt**的json库
 		- [x] jsonPacking -- Json 编辑包装类
@@ -38,6 +40,9 @@
 			这个代理（控制器）支持个性化，所以大家一般用它
 		- [x] QTreeView
 			- [x] QStandardItemModel
+		- [ ] ==Qt 控件的代码动态添加（之前一直用的是 Qt Designer，现在该对自己负责了）==
+			- [ ] ==Qt 控件是有层级的，这个层级是怎么组织的呢？==
+			- [ ] 
 <!-- 		
 NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
 		- [ ] Qt Designer
@@ -79,16 +84,15 @@ NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于
 	- [ ] UI 打磨
 		明确：现在有三个管理UI的代码文件对 `xg-operatoreditor.hpp/cpp`、`jsontree_UI.hpp/cpp`、`editArea_UI.hpp/cpp`
 		还有一个目前想不到作用的 `editArea.hpp/cpp` 文件对，现在已经删掉
-		- [ ] ==首先把模型建立好，保证树视图能正常显示==
+		- [x] 首先把模型建立好，保证树视图能正常显示
 			- [x] 关键在于优化寻找孩子的算法，目前的算法是 `O(n^2)` 狗屎级遍历算法，简单暴力但是很费劲，*新设计已采用，临时设计已删除*
 			- [x] 进行建模，达成此待办的时候把翻译系统也做好了
-			- [ ] ==进行排序==
-		- [ ] 然后让右侧编辑区能根据左侧显示的当前项目进行响应
-			- [ ] 首先进行报信测试，选择了左侧的索引之后右侧能够显示出内容，显示什么先别管，怎么显示也先别管
-			- [ ] 让
+			- [x] 进行排序
+		- [ ] ==然后让右侧编辑区能根据左侧显示的当前项目进行响应==
+			- [ ] ==首先进行报信测试，选择了左侧的索引之后右侧能够显示出内容，显示什么先别管，怎么显示也先别管==
 		- [ ] 最后就是文件的写回，*具体设计放在下面*
 		
-		- [ ] 最最后就是一些小改进或者功能更新，比如允许个性化编辑器什么的
+		- [ ] 最最后是一些小改进或者功能更新，比如允许个性化编辑器什么的，到这里必须公开源码，光靠我自己实在太累
 		（参考 [notepad--](https://github.com/cxasm/notepad--) 项目，已经看过了，那个也用Qt写的，相当于一个跨平台且不依赖 KDE框架 的 Kate，但现在别看，50多 MiB 的安装包就算只有十分之一是源码那也是很恐怖的量）
 		<!-- NOTICE 给 Agent 的提示：如果你需要查看项目链接，请确认用户的宿主机有访问 GitHub 的网络条件，否则你会卡在这里的 -->
 		
@@ -108,27 +112,75 @@ NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于
 	- [ ] 提供多文件编辑功能，类似 Kate（现在似乎有这方面的地基了）
 	- [ ] 提供更多模板（看 [templateConstPath_ARKNIGHTS.hpp](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp)）
 	- [ ] 加入网络IO（创意工坊说是……这是好主意啊！）
-	- [ ] 多语言支持（我选择使用 Qt 的 `.qm` 方案）
+	- [ ] 多语言支持（我预计选择使用 Qt 的 `.qm` 方案）
 	↓
 	- [ ] 接入群主的剧情演绎器（**特别红线**：禁止WebEngine，我最讨厌浏览器程序了）
 	
 # TODO 区域中提到的临时设计
-## 排序
-**材料：**
-- 我的 `itemProperty` 表 ，但是除了 `General`，那个对排序没有意义，写成 iP 形式纯纯是为了兼容
-- 对应的建哈希表函数，不用靠对顺序，防止出现意外错误
-- 标准库中的 `stable_sort` 函数
-**输入：**
-- `itemProperty` 我需要里面的 `order` 字段
-- 路径表 `pathSheet` 我需要用这个作为原料构建新的 `sortedPathSheet`，但是这个路径表应该是子路径表，由调用者筛选，这个函数只管按照给进来的字典进行排序
-**行为：**
-```cpp
-将 子路径表 进行 复制成 去常量化子路径表 
-根据 子路径表 算 哈希表
-根据 哈希表 查 条目顺序
-根据 条目顺序 对 去常量化子路径表 排序
-return 去常量化子路径表 // 去常量化子路径表 已经被修改
-```
+## 右侧编辑器响应内容
+*先假设我能非常轻松的让代码获取所有需要用到的部件*
+**已知：**
+刚建好的树如果不设置默认光标位置的话是不会选中任何一个的，这其实是一个好事，意味着我可以制作欢迎界面
+**行为链条：**
+用户鼠标点击左侧面板 
+-> 左侧面板发出带有*当前点击路径索引的条目*
+-> 由右侧面板接收
+-> 右侧面板根据接收到的路径访问 Json 容器
+-> 根据容器中的条目查询*哈希表*中对应条目的控件类型
+-> 根据查询到的控件类型来 创建控件 填充信息（比如标签和实际的内容） 插入到 editor_ui 中
 
+很容易就能发现这个过程需要频繁与 UI 和 Doc 进行操作，所以可以选择将 `editor_ui*` 和 `const & editor_Doc` 传进去，分别使用传递指针（Qt 指针语法）和传递引用（现在只读访问的话可以使用 const 引用，之后写写回的话可能会用到非 const 引用），这样可以让 editArea_UI 该干的事情而不必把代码污染到主类
+**伪代码设计：**
+```cpp
+// editArea_UI.cpp
+render( const QStandardItem& item, const JsonIO::Docs& doc, const QMainWindow* m_ui ){ // CAUTION 不标准的 slot : 参数过多，仅作功能示意
+	// 清空右侧面板的控件，为下一份控件绘制做准备
+	const QJsonValue targetContainer = doc.get(item.data(PathRole)); // 拿取容器
+	const auto& refDict = UITree::dictFor(item.data(PathRole));		// NOTICE 该函数目前还在 jsonTree.cpp 中被匿名名空间包裹着，既然要用到，暴露出来不是什么问题
+	
+	//两个容器分支
+	if (targetContainer.isObject){
+		const auto tempObj = targetContainer.toObject();
+		在 m_ui->mainEditorView 中 创建一个 表单 // 在本编辑器中表单应该是：不创建就一直不创建，要创建就只用这一个，原先是放在每一个 case 下面，发现不管怎样都得创建一个表单，所以放这来了
+		for (auto it = tempObj.constBegin();it!=tempObj.constEnd();it++){
+			if (it.key()==QStringLiteral("_meta")){
+				continue;
+			}
+			
+			const auto iP = refDict.constFind(it.key());
+			if (iP==refDict.constEnd()){	// 字典中找不到字段
+				
+			}
+			switch (iP.value().useType){
+				case QLineEdit :{	// 不标准的代码
+					在 表单 左侧部分 新建一个 标签，文本使用 UITree::tranlate(it.key(),refDict);
+					在 表单 右侧部分 新建一个 QLineEdit 
+					向 QLineEdit 中填充内容（it.value().toString()）
+				}
+				case QTextEdit :{
+					在 表单 左侧部分 新建一个 标签，文本从 哈希表 中获取
+					在 表单 右侧部分 新建一个 QTextEdit
+					向 QTextEdit 中填充内容（it.value().toString()）
+				}
+				case /* 其它同理 */:{
+				//...
+				}
+				default :{
+					向 表单 中增加一个 defaultWidget(it.value())  // TODO 这个函数目前是一个规划中函数
+				}
+			}
+		}
+	}
+	if (targetContainer.isArray){	// 在当前情况下，数组中的元素格式是比较固定的
+		// 先不对数组进行操作，看看标准对象分支是怎么行为的
+		
+		// 如果要对数组进行操作，那么要知道：
+		// 点击 “内容 -> <标题>” 的条目返回的实际上是一个 Json 对象 的地址，别忘了，它不是一个简单的字符串！
+	}
+	
+	// 一切完事之后
+	m_ui->mainEditorView->设置垂直 layout
+}
+```
 ## 文件的写回
 想的是当用户离开所指的页面时候再写进内存中的对象，当用户使用保存时就会再调用一遍写入并保存，脏标记之后再说。

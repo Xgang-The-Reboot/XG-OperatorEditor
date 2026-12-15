@@ -32,7 +32,7 @@ enum class PathType{
 	index = 1,                                              // 数组下标，数字
 };
 
-struct PathNode                                             // segment 这个单词我比较陌生，改成 Node
+struct PathNode
 {
 public:
     PathType type = PathType::key;                                       // 判断类型
@@ -90,10 +90,6 @@ JsonPathSheet refreshRawData(
 
 QJsonValue valueAt ( const QJsonValue& srcValue, const JsonPath& location, Responses* responseCode = nullptr );
 
-// 为什么明明有引用我却还使用指针？
-// 因为 nullptr 确实好用，不关心错误状态码直接送你个空指针就完事了
-// 讲真的，错误码机制确实好用，灵活了好多，bool 简单但是只有真假两种可能，一旦系统复杂起来 bool 就会比较吃力，
-// 错误码机制只要数字是整形支持范围里的就能直接定义
 QJsonValue creatAt(const QJsonObject& rootObj, const JsonPath& path
   , const QString& newKey, const QJsonValue& newValue
   , Responses* responseCode = nullptr
@@ -120,6 +116,7 @@ struct KeyOrIndex{
 };
 JsonPath subPath(const JsonPath& parentPath, KeyOrIndex subNode);
 
+bool isVisible(const QString& key) ;
 
   
 /* NOTE Docs 类使用说明：
