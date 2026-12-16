@@ -94,7 +94,7 @@ inline const QList<itemProperty> itemProperty_General{
 	{"contents", "内容", 999, editType::Indirect}, 
 	{"operator", "干员", 999, editType::Indirect}, 
 	{"archive", "档案", 999, editType::Indirect}, 
-	{"materials", "履历", 999, editType::Indirect}, 
+	{"ThisItemIsInvalidNow", "履历", 999, editType::Indirect}, 
 	{"voices", "语音记录", 999, editType::Indirect}, 
 	{"main", "主要", 999, editType::Indirect}, 
 	{"secrets", "密录", 999, editType::Indirect}, 
