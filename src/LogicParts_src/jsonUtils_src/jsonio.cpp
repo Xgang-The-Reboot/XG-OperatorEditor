@@ -39,6 +39,19 @@ bool isXG_EditorFile(QJsonObject rootObj)
 		}
 }
 
+bool isLatestVersion(QJsonObject rootObj){
+	if (
+	 int version = rootObj.value(".declaration").toObject()
+   .value("Schema_Version").toInt();
+   
+		version == 2
+   ){
+		return true;
+	}else{
+		return false;
+	}
+}
+
 // 这个函数只管能不能打开Json，但是内嵌了另一个管文件合法性的函数
 bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* responseCode ){
 	// 到时候这个错误信息是需要放到UI状态栏里的
@@ -63,7 +76,8 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		file.close();
 		return false;
 	}
-	if(!isXG_EditorFile(docJson.object())){
+	rootValue = docJson.object();
+	if(!isXG_EditorFile(rootValue.toObject())){
 		if( responseCode ){
 			*responseCode = Responses::Forbbidon;
 		}
@@ -72,7 +86,18 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		file.close();
 		return false;
 	}
-	rootValue = docJson.object();
+	
+	// 下面这个太绝对了，初代文件和新版文件没啥底层区别，无非就是结构和内容多寡的区别
+	if (!isLatestVersion(rootValue.toObject())){
+		if (responseCode){
+			*responseCode = Responses::OutOfDate;
+		}
+		qDebug() << "拒绝打开" << filePath << "原因如下：";
+		qDebug() << "文件协议版本过低，当前为 2";
+		file.close();
+		return false;
+	}
+	
 	file.close();                                              // 用完别忘了还回去
 	qDebug() << "位于 " << filePath << " 的文件被成功打开";
 	if( responseCode ){
@@ -496,15 +521,9 @@ bool JsonIO::isVisible(const QString& key)
 JsonIO::Docs::Docs(const QString& filePath){
 	Responses responseCode;
 	rootObj = load(filePath, &responseCode).toObject();        // 如果出现问题就会返回一个空对象
-	switch (responseCode){
-		case Responses::ExpextedError:                            // 不必再次输出，因为函数内部会自动帮忙输出
-		case Responses::NotFound:
-		case Responses::NotAnObject:
-		case Responses::Forbbidon:
-			isOK = false;
-			break;
-		default:
-			break;
+	isOK = true;
+	if (responseCode != Responses::OK){
+		isOK = false;
 	}
 }
 

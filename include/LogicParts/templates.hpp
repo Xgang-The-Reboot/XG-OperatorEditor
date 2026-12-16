@@ -30,8 +30,9 @@ enum class editType {
     Auto,                                                   // 自动判断，相当于未定义了
     Indirect,                                               // 意思就是这是一个树节点，本身无法被直接编辑，需要进去找别的
     QLineEdit,                                              // 短文本常用
-    QTextEdit,                                              // 主要：档案编辑一般用这个，需要重点关注
-    QComboBox,                                              // 用于多个同类型或者固定内容的直接选取
+    QTextEdit,                                              // 已废弃：有一点对不上需求了，现在主要是用 QPlainTextEdit 来保证存档安全，这个会默认判断文件类型，但是很容易误判成 HTML ，还tm是 Qt 的非标准 HTML
+    QPlainTextEdit,                                         // 现在的新宠儿：档案编辑用这个，存档可以比较安全，可移植性也更强 
+    QComboBox,                                              // 用于多个同类型或者固定内容的直接选取，但我目前还没想好怎么组织
     QCheckBox,                                              // 是否启用，如果只是做档案编辑，没啥意思，主要是给导出角色卡兼容准备的
     QSpinBox,                                               // 身高体重年龄用这个。生日也用这个，主要原因已经写在最后一行注释了
     QDoubleSpinBox,                                         // 想更细节的话，用这个
@@ -40,9 +41,7 @@ enum class editType {
 };
 
 // 单个字段的显示属性。
-// 组织方式类似 JsonPath，把一个字段需要的信息打包在一起。
-// 不对数组元素使用：目前所有数组元素都有 title 字段，
-// 而数组本身没有键值对这一说。
+// 组织方式类似 JsonPath，把一个 条目 需要的信息打包在一起。
 struct itemProperty {
     QString key = QStringLiteral("NONE");                 // 原始键
     QString title = QStringLiteral("未定义");              // 要替换显示的 title
@@ -58,7 +57,7 @@ struct itemProperty {
 
 namespace templates_AK {
 // 干员星级表------------------------------------BEGIN
-namespace level {
+namespace star {
 
 enum Code {
     UNDEFINED = 0,
@@ -83,8 +82,9 @@ inline const QList<QString> CodeList {
 }                                                           // namespace level END
 
 // 体检评级表-------------------------------------BEGIN
-namespace health {
+namespace PhysicalExam {
 
+// 不要忘记，enum 不需要加 const 限定，因为 enum 本身就是对常量常数的一种有意义表示，在之前只能搞“全局枚举量”
 enum ExamGrade {
     lacking = 0,
     bad = 1,
@@ -103,11 +103,19 @@ inline const QList<QString> GradeList {
     QStringLiteral("卓越")
 };
 
-}                                                           // namespace health END
+}                                                           // namespace PhysicalExam END
 
 
-// 创建一个对象，该模板适用于干员 履历/密录/语音 档案
-QJsonObject createArchiveItem();
+// 创建一个通用模板对象，该模板适用于干员 
+//	 主要履历/密录/语音/基建技能/技能/逸闻/潜能提升描述/天赋文本 档案
+QJsonObject createGeneralObj();
+
+// 创建一个适用于 晋升编辑器 的模板对象
+QJsonObject createPromotionObj();
+QJsonObject createPromotionNeedObj();
+
+// 创建一个适用于 干员模组编辑器 的模板对象，注意 Module 是不带 s 的 单数形式
+QJsonObject createOperatorModuleObj();
 
 } // namespace templates_AK
 

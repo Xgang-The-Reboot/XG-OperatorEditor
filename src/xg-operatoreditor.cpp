@@ -37,7 +37,7 @@ void XG_OperatorEditor::init_Model()
    );
 
    // 找名字，如果名字是空，兜底为未命名
-	const auto& operatorNameLocation = JsonIO::subPath( JsonIO::subPath(templates_AK::path::archiveBasic, QStringLiteral("name")), QStringLiteral("cn"));
+	const auto& operatorNameLocation = JsonIO::subPath( JsonIO::subPath(templates_AK::path::archiveBasic, QStringLiteral("Name")), QStringLiteral("Chinese_Simplified"));
 	QString operatorName = testDoc.get(operatorNameLocation).value.toString();
 	if (operatorName.isEmpty()){
 		operatorName = QStringLiteral("佚名干员");

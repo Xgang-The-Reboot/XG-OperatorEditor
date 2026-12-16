@@ -7,13 +7,23 @@
 		"Author" : "Xgang",
 		"Link" : "https://xgang-the-reboot.top",
 		"Public_Mail" : "whisaw@outlook.com",
-		"Template_Dscription" : "本版本的模板文件进行了极大幅度的修改，全面参考 arknights.wiki.gg 进行术语重写，同时字典也要更新了，顺便升级一下模板文件，本次更新如下：\n** 重写所有现有术语\n++ 增加了\n\t- 真名/代号：繁体中文编辑区（模板文件排序小巧思：简中英文繁中首字母可以排列成 \"CET\" 三个字母（吓哭了））\n\t- 逸闻 编辑区\n\t- 职业/分支/天赋/技能/内部名称/潜能提升/精英化/模组/基建技能 编辑区\n-- 删除了 \".meta\" 字段来扁平化文件（代码处已经不依赖完整名称来判断隐藏内容，改用和 Linux 文件系统一样用 '.' 开头作为隐藏文件）"
+		"Template_Description" : "本版本的模板文件进行了极大幅度的修改，全面参考 arknights.wiki.gg 进行术语重写，同时字典也要更新了，顺便升级一下模板文件，本次更新如下：\n** 重写所有现有术语\n++ 增加了\n\t- 真名/代号：繁体中文编辑区（模板文件排序小巧思：简中英文繁中首字母可以排列成 \"CET\" 三个字母（吓哭了））\n\t- 逸闻 编辑区\n\t- 职业/分支/天赋/技能/内部名称/潜能提升/精英化/模组/基建技能 编辑区\n-- 删除了 \".meta\" 字段来扁平化文件（代码处已经不依赖完整名称来判断隐藏内容，改用和 Linux 文件系统一样用 '.' 开头作为隐藏文件）"
 	},
 	"Operator" : {
 		"Basic" : {
-			"Star" : 6,
-			"Class" : "术士",
-			"Branch" : "中坚术士",
+			"Scalars" : {
+				"Star" : 6,
+				"Class" : "术士",
+				"Branch" : "中坚术士",
+				"Internal_Name" : "char_325799_nzmt",
+				"Gender" : "男",
+				"Combat_Experience" : "无战斗经验",
+				"Place_of_Birth" : "？？？",
+				"From" : "拉特兰",
+				"Belong_To" : "拉特兰",
+				"Race" : "萨卡兹",
+				"Height" : 179
+			},
 			"Name" : {
 				"Chinese_Simplified" : "纳兹莫特",
 				"English" : "Nozmot",
@@ -28,19 +38,11 @@
 				"Japanese" : "",
 				"Korean" : ""
 			},
-			"Gender" : "男",
-			"Combat_Experience" : "无战斗经验",
-			"Place_of_Birth" : "？？？",
-			"From" : "拉特兰",
-			"Belong_To" : "拉特兰",
-			"Race" : "萨卡兹",
-			"Height" : 179,
 			"Date_of_Birth" : {
 				"Year" : 1100,
 				"Month" : 3,
 				"Day" : 23
-			},
-			"Internal_Name" : "char_325799_nzmt"
+			}
 		},
 		"Skill" :
 		[
@@ -89,20 +91,29 @@
 				"text" : "基建技能描述"
 			}
 		],
+		"Potential" : 
+		[
+			{
+				"title" : "输入潜能提升标题文本",
+				"text" : "输入潜能提升描述"
+			}
+		],
 		"File" : {
-			"Clinical_Analysis_&&_Physical_Exam" : {
+			"Clinical_Analysis_AND_Physical_Exam" :
+			{
 				"Infection_Status" : true,
-				"Cell_Originium_Assimilation(%)" : 0,
+				"Cell_Originium_Assimilation" : 0,
 				"Is_CRYstalized" : false,
-				"Blood_Originium_Crystal_Density(u/L)" : 0.13,
+				"Blood_Originium_Crystal_Density" : 0.13,
 				"Physic_Strength" : 2,
 				"Mobility" : 2,
 				"Physical_Resilience" : 1,
 				"Tactical_Acumen" : 0,
 				"Combat_Skill" : 0,
 				"Originium_Arts_Assimilation" : 4
-				},
-			"Story" : {
+			},
+			"Story" :
+			{
 				"Main" :
 				[
 					{
@@ -138,13 +149,6 @@
 				{
 					"title" : "为什么叫“纳兹莫特”",
 					"text" : "这个名字是从英文名音译过来的，原文是\"Nozmot\"\n我高中有一个朋友要我帮忙给TA的 OC 起名，结果最后又不接受了，所以毕竟是我自己的成果，我就用在自己的 OC 上了（）\n\n\n这个区块是用来写一些其他内容用的，看到英文 Wiki 上有这一栏感觉有意思就加上了"
-				}
-			],
-			"Potential" : 
-			[
-				{
-					"title" : "输入潜能提升标题文本",
-					"text" : "输入潜能提升描述"
 				}
 			]
 		}

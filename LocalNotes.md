@@ -581,9 +581,7 @@ inline qHash(const PathNode& key, size_t seed=0) noexcept
 
 ## static 关键字在静态资源上面的使用
 
-## QWidget 的组织形式
-一个*控件*包括如下组成元素
-- 
-- 
-
 ## 用模板函数还是 switch-case ？
+对我来说，大多情况下会使用 switch-case ，因为虽然都是按照不同类型做类似的事情，但是模板函数明显更死板一点，而 switch-case 方案能更灵活一点，
+比如在创建控件的时候，遇到普通文本和遇到数字虽然都是 `创建标签->创建编辑器控件->给编辑器控件填充默认内容` 这个逻辑，但是给编辑器填充内容就有不一样了，
+像 `QTextEdit` 就是 `.setText` ；`QPlainTextEdit` 是 `.appendText` ；`QSpinBox` 变成了 `.setValue` ，因此常规的模板函数根本干不了

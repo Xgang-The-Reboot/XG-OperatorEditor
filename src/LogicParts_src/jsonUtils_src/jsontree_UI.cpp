@@ -26,12 +26,8 @@ const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_Basic(){
 	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Basic);
 	return result;
 }
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_Health(){
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Health);
-	return result;
-}
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_General(){
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_General);
+const QHash<QString, templateSchema::itemProperty>& iP_Hash_For_Clinical(){
+	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Clinical);
 	return result;
 }
 
@@ -122,13 +118,14 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 
 const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
 	if (isUnder(path, templates_AK::path::archiveBasic)){
-	 return iP_Hash_For_Basic();
-   }else
-	if (isUnder(path, templates_AK::path::archiveHealth)){
-	 return iP_Hash_For_Health();
-   }else {                                                    // 最终回退：通用翻译字典
-	   return iP_Hash_For_General();
-	 }
+		return iP_Hash_For_Basic();
+	}else
+	if (isUnder(path, templates_AK::path::archiveClinical)){
+		return iP_Hash_For_Clinical();
+	}
+	// 最终回退：空，让系统自己搞，命名成 DEV_NULL 就是仿照 Linux 的 dev/null 设计的
+	static const QHash<QString, templateSchema::itemProperty> DEV_NULL;
+	return DEV_NULL;
   }
 
 // 用来获取标题的，是 makeModel 的附属函数

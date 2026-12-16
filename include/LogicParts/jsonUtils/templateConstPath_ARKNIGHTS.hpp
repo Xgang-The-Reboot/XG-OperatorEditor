@@ -21,112 +21,188 @@ namespace path{                                             // BEGIN
 inline const QString EXAMPLE_FILE = "../../doc/ExampleOperator.json";
 
 /* NOTICE
- * 此处存放的所有路径 对应的元素 都是被我指定好在同一个 scroolArea 显示的，
- * 这也是为什么我在  templates.hpp 中说对于内建模板不需要判断元数据中的权限，
- * 因为权限都被我硬编码写好了，
- * 但是毕竟存下来的存档大家的权限都是 rwx，我没设置二进制存储
+ * 第一版文件中每个对象都会有 .meta 信息，导致了文件的臃肿，第二版文件是一次“扁平化更新”（请参照 Minecraft 1.13 更新）
+ * 存下来的存档大家的权限都是 rwx，我没设置二进制存储
  * （我明确表示 FXXK 加密存储，但和 C/C++ 本身一样：我给你了自由，代价是我不能时刻周到地保证你的所作所为都有人兜底）
  * 所以我对于是否启用这里的硬编码的最有效而且是唯一的标准是
- * 看一眼 /declaration/isFor_XG-editor 、 templateType 、 schemaVersion 仅此而已
+ * 看一眼 isFor_XG-editor 、 templateType 、 schemaVersion ，仅此而已
+ * 同时设置了默认回退防止文件根本开不动
+ * 
  * 真有用户作死那我也没招
  */
 
-// 该位置指向存有干员 基本信息 的 对象
+// 该位置指向存有干员 基本信息 的 对象，可以使用该路径访问这几个键
+// Scalars
+// Name
+// Code
+// Date_Of_Birth
 inline const JsonIO::JsonPath archiveBasic= {
-	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("basic")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Basic")), 
+};
+
+// 该位置指向存有干员 基本信息->所有标量的 对象
+inline const JsonIO::JsonPath archiveBasic_Scalars = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Basic")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Scalars")), 
 };
 
 // 该位置指向存有干员 健康体检状况 的 对象
-inline const JsonIO::JsonPath archiveHealth = {
-	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("health")),  
+inline const JsonIO::JsonPath archiveClinical = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("File")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Clinical_Analysis_AND_Physical_Exam")),  
 };
 
 // 该位置指向存有干员 主要履历 的 数组 
 inline const JsonIO::JsonPath archiveMain= {
-	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("materials")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("main")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("contents")) 
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("File")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Story")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Main")), 
 };
 
 // 该位置指向存有 干员密录 的 数组
-inline const JsonIO::JsonPath archiveSecrets = {
-	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("materials")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("secrets")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("contents")) 
+inline const JsonIO::JsonPath archiveRecord = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("File")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Story")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator_Record")), 
 };
 
 // 该位置指向存有 干员语音 的 数组
-inline const JsonIO::JsonPath archiveVoice = {
-	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("voices")),  
-	JsonIO::PathNode::fromKey(QStringLiteral("contents"))
+inline const JsonIO::JsonPath archiveDialogue = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("File")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Dialogue")),  
 };
 
-// 调试用的非法路径，用来提升 getAt 代码健壮性的，正常代码别用！！！ 
-inline const JsonIO::JsonPath Invalid_Test = {
-	JsonIO::PathNode::fromKey(QStringLiteral("operator")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("archive")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("materials")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("secrets")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("contents")), 
-	JsonIO::PathNode::fromKey(QStringLiteral("test"))
+// 该位置指向存有 干员技能文案 的 数组
+inline const JsonIO::JsonPath archiveSkills = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Skill")), 
 };
+
+// 该位置指向存有 干员天赋文案 的 数组
+inline const JsonIO::JsonPath archiveTalent = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Talent")), 
+};
+
+inline const JsonIO::JsonPath archivePromotion = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Promotion")), 
+};
+
+// 该位置指向存有 干员潜能提升文案 的 数组
+inline const JsonIO::JsonPath archivePotential = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Potential")), 
+};
+
+// 该位置指向存有 干员模组文案 的 数组
+inline const JsonIO::JsonPath archiveOperatorModules = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator_Modules")), 
+  };
+
+// 该位置指向存有 干员基建技能文案 的 数组
+inline const JsonIO::JsonPath archiveBaseSkills = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Base_Skills")), 
+  };
+
+// 该位置指向存有 干员逸闻 的 数组。
+// 您可以在里面撰写任何您想写的东西，创作幕后、一些想法……甚至是备忘录！
+inline const JsonIO::JsonPath archiveTrivia = {
+	JsonIO::PathNode::fromKey(QStringLiteral("Operator")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("File")), 
+	JsonIO::PathNode::fromKey(QStringLiteral("Trivia")), 
+};
+
+// 删除了非法路径，不占用宝贵的自动补全空间了
 
 }                                                           // path END
 
 namespace schema{                                           // shema BEGIN
+/* NOTE 文档提示：
+ * 该部分文档存储一些常量条目属性表，用于自动创建控件
+ * 和上面的 archivePath 以及之后的 create* 系列函数配合使用
+ * 
+ */
+
 
 // 让 templates_AK 继续可以使用 itemProperty / editType 这两个名字，
 // 同时也允许其它模板直接使用 templateSchema::itemProperty。
 using templateSchema::editType;
 using templateSchema::itemProperty;
 
-// 这是一个综合表，目前仅用于翻译时的默认字典回退
-inline const QList<itemProperty> itemProperty_General{
-	{"contents", "内容", 999, editType::Indirect}, 
-	{"operator", "干员", 999, editType::Indirect}, 
-	{"archive", "档案", 999, editType::Indirect}, 
-	{"ThisItemIsInvalidNow", "履历", 999, editType::Indirect}, 
-	{"voices", "语音记录", 999, editType::Indirect}, 
-	{"main", "主要", 999, editType::Indirect}, 
-	{"secrets", "密录", 999, editType::Indirect}, 
+// 删除通用表，改为每个容器进行一次深度为 0 的人为排序，默认回退改成空表
+
+// 该字典适用于 路径 /Operator/*
+inline const QList<itemProperty> itemProperty_Operator{
+	{"Basic", "基本信息", 0, editType::Indirect}, 
+	{"Talent", "天赋", 1, editType::Indirect}, 
+	{"Skill", "技能", 2, editType::Indirect}, 
+	{"Base_Skills","基建技能", 3, editType::Indirect}, 
+	{"Promotion","晋升", 4, editType::Indirect}, 
+	{"Operator_Modules", "模组", 5, editType::Indirect}, 
+	{"Potential", "潜能", 6, editType::Indirect}, 
+	{"File", "档案", 7, editType::Indirect}, 
 };
 
+// 该字典适用于 路径 /Operator/Basic/* 全部
 inline const QList<itemProperty> itemProperty_Basic{
-	{"basic", "基础信息", 999, editType::Indirect}, 
-	{"level", "星级", 0, editType::QSpinBox}, 
-	{"name", "真名", 1, editType::Indirect}, 
-	{"code", "代号", 2, editType::Indirect}, 
-	{"sex", "性别", 3, editType::QLineEdit}, 
-	{"fightingExp", "战斗经验", 4, editType::QLineEdit}, 
-	{"born", "出生地", 5, editType::QLineEdit}, 
-	{"from", "出身地", 6, editType::QLineEdit}, 
-	{"belongTo", "阵营", 7, editType::QLineEdit}, 
-	{"race", "种族", 8, editType::QLineEdit}, 
-	{"height", "身高", 9, editType::QSpinBox}, 
-	{"birthday", "生日", 10, editType::Indirect},                // 生日是三个 QSpinBox 所以本质上生日本身是 Indirect
+	{"Star", "星级", 0, editType::QSpinBox}, 
+	{"Class", "职业", 1, editType::QLineEdit}, 
+	{"Branch", "分支", 2, editType::QLineEdit}, 
+	{"Internal_Name", "内部代号", 3, editType::QLineEdit}, 
+	{"Name", "真名", 4, editType::Indirect}, 
+	{"Code", "代号", 5, editType::Indirect}, 
+	{"Gender", "性别", 6, editType::QLineEdit}, 
+	{"Combat_Experience", "战斗经验", 7, editType::QLineEdit}, 
+	{"Place_of_Birth", "出生地", 8, editType::QLineEdit}, 
+	{"From", "出身地", 9, editType::QLineEdit}, 
+	{"Belong_To", "阵营", 10, editType::QLineEdit}, 
+	{"Race", "种族", 11, editType::QLineEdit}, 
+	{"Height", "身高", 12, editType::QSpinBox}, 
+	{"Date_of_Birth", "生日", 13, editType::Indirect},
   };
+
+// 该路径表适用于 路径 /Operator/Promotion/* 全部容器
+inline const QList<itemProperty> itemProperty_Promotion = {
+	{"title", "条目标题", 0, editType::QLineEdit}, 
+	{"text", "升级说明", 1, editType::QPlainTextEdit}, 
+	{"materials", "需求材料", 2, editType::Indirect}, 
+};
   
-inline const QList<itemProperty> itemProperty_Health{
-	{"health", "基础健康检查", 999, editType::Indirect}, 
-	{"isAffected", "感染者", 0, editType::QCheckBox}, 
-	{"mergeRate", "体细胞与源石融合率", 1, editType::QDoubleSpinBox}, 
-	{"isCRYstalized", "体表是否有结晶", 2, editType::QCheckBox}, 
-	{"CRYstalizition", "血液源石结晶密度", 3, editType::QDoubleSpinBox}, 
-	{"physicStrength", "物理强度", 4, editType::QComboBox}, 
-	{"flexible", "战场机动", 5, editType::QComboBox}, 
-	{"physicTolerance", "生理耐受", 6, editType::QComboBox}, 
-	{"tacticalPlanning", "战术规划", 7, editType::QComboBox}, 
-	{"tacticalSkill", "战斗技巧", 8, editType::QComboBox}, 
-	{"originiumTolerance", "源石技艺适应性", 9 , editType::QComboBox}, 
+// 该路径表适用于 路径 /Operator/File/* 全部容器
+inline const QList<itemProperty> itemProperty_File{
+	{"Clinical_Analysis_AND_Physical_Exam", "基础健康检查", 0, editType::Indirect}, 
+	{"Story", "履历", 1, editType::Indirect}, 
+	{"Dialogue", "语音记录",2, editType::Indirect}, 
+	{"Trivia", "逸闻", 3, editType::Indirect}, 
+};
+  
+// 该路径表适用于 路径 /Operator/File/Clinical_Analysis_AND_Physical_Exam/* 全部
+inline const QList<itemProperty> itemProperty_Clinical{
+	{"Infection_Status", "感染者", 0, editType::QCheckBox}, 
+	{"Cell_Originium_Assimilation", "体细胞与源石融合率", 1, editType::QDoubleSpinBox}, 
+	{"Is_CRYstalized", "体表是否有结晶", 2, editType::QCheckBox}, 
+	{"Blood_Originium_Crystal_Density", "血液源石结晶密度", 3, editType::QDoubleSpinBox}, 
+	{"Physic_Strength", "物理强度", 4, editType::QComboBox}, 
+	{"Mobility", "战场机动", 5, editType::QComboBox}, 
+	{"Physical_Resilience", "生理耐受", 6, editType::QComboBox}, 
+	{"Tactical_Acumen", "战术规划", 7, editType::QComboBox}, 
+	{"Combat_Skill", "战斗技巧", 8, editType::QComboBox}, 
+	{"Originium_Arts_Assimilation", "源石技艺适应性", 9 , editType::QComboBox}, 
+};
+
+// 该路径表适用于 路径 /Operator/File/Story/* 全部容器，也就是说这是排列容器位置的
+inline const QList<itemProperty> itemProperty_Story{
+	{"Main", "主要履历档案", 0, editType::Indirect}, 
+	{"Operator_Record", "干员密录", 1, editType::Indirect}, 
 };
 
 }                                                           // schema END
