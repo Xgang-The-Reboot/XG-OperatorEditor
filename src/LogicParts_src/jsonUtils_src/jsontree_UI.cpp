@@ -187,31 +187,23 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 
 const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
 	
-	// BUG:
-	//  目前出现了翻译不全的情况，调试初步发现是获取 iP 表的顺序有问题导致在翻译某些路径的时候用了错误的表导致翻译没获取到
-	// 找到原因了，之前大肥鱼提醒过本次更新会导致无法通过本层表得到父节点译文
-	// SOLUTION:
-	// 有多种解决方案，
-		// 翻译的时候多抬高一层找父节点表
-		// 给子节点也放上父容器的名称 (已采用，逻辑可以说通)
-	// 这两个解决方案都是可行且在理的
-	// NOTICE 修复完毕，注释暂时留着提交时做存档
 
 	// BUG:
 	// 通用表根本没法使用，原因：会被上层给抢占掉，因为判定逻辑是 isUnder
 	// SOLUTION:
 	// 对这些路径进行特别判断，能命中就返回通用字典，但是那样维护起来太麻烦
-	
-	// BUG:
+	// 大肥鱼注意到目前所有的通用内容都是数组里的元素，所以可以检查路径尾巴的类型，发现是数组下标直接返回通用表
+	// NOTICE 已经修复，提交时作为存档
+
 	// 我靠怎么标量翻译能翻译到但是排序不排了？？？
 	// 推测是 render 创建控件的时候出问题了
-	
-	// NOTICE:
-	// 这两个 bug 不影响所有数组标题获取，因为数组元素不走翻译系统，但也仅仅是标题的获取
-	// 也不影响标量元素，因为标量的翻译依靠的是选择容器
-	// 问题出在 对象 ，只要是对象都会出现翻译不全的问题
-	//*另外一说，我喜欢用这些大写英文单词当标题的一大重要原因是：Kate 对一些特殊标记有高亮，真的很好用*
-	
+	// 确定了，是 render 函数根本就没写排序，所以不是 bug 是 功能缺失
+
+	// 难绷，忘了先判空了，直接对一个空路径取最后只能取到 棍木 
+	if (!path.isEmpty() && path.last().type == JsonIO::PathType::index)
+	{
+		return iP_Hash_GENERAL();
+	}
 	if (
 	 isUnder(path, templates_AK::path::archiveCode) || 
 	 isUnder(path, templates_AK::path::archiveName)
@@ -243,7 +235,7 @@ const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPa
 		return iP_Hash_Operator();
 	}
 	
-	// 最终回退：通用表，因为有些内容确实通用
+	// 最终回退：通用表，因为有些内容确实通用，也可以给之后留个兜底
 	return iP_Hash_GENERAL();
   }
 
