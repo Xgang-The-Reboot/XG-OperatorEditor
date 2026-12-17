@@ -18,13 +18,6 @@
 namespace{                                                  // Anoymous BEGIN
 
 // 该函数用于创建控件，是 render 函数的附属函数，首要任务是为其服务
-// 该函数将会进行两份重载，根据进入的 容器 是对象还是数组选用不同的函数（学学函数重载）
-// 有点不对劲，我今天刚学的函数模板，简单用法就是“将参数类型当作参数”，完成类似的算法（工作）
-// 我的需求是：根据 属性表中定义的 *类型* 创建 *不同类型* 的控件
-// 
-// 但是别后悔太早，先这么干。
-// 在实际工程中这种做法也并不羞耻，而且甚至还更灵活了点？
-// 因为虽然是干类似的活，但是每个控件都会有一点小差别，比如 textEdit 就是 setText 而 *SpinBox 就是 setValue
 
 /* NOTE 对于部分控件的默认策略说明
  * CAUTION 注意，是默认策略！特别指定的项目不适用（比如年月日）
@@ -35,6 +28,11 @@ namespace{                                                  // Anoymous BEGIN
  * 而上限……欢迎发挥想象力，统一为能存储的最大值！ INT_MAX / DBL_MAX
  * 快快创建属于你的 2147483647 星干员吧！
  * ?!大大!?
+ * 
+ * 步长设置：
+ * QSpinBox 使用默认的 1
+ * QDoubleSpinBox 使用 0.01，原因是目前要用到 QDoubleSpinBox 的数据不会出现哪怕个位数的超级大数
+ * (啊你说像 阿米娅 融合率超过 20% 的当我没说，自己手动填)
  * ============================================== END
  * 
  * 性别 ========================================== BEGIN
@@ -51,14 +49,13 @@ namespace{                                                  // Anoymous BEGIN
    , QWidget* formHost
    , QFormLayout* formLayout
    ){
-	   // 因为每个表单项目只有右面的控件不同，所以先创建标签，到时候一块给表单加上
 		const auto& itOf_iP = refDict.constFind(itOf_Object.key());
 		
 		QLabel* label = new QLabel(formHost);
 		label->setText(UITree::translate(itOf_Object.key(), refDict));
 		label->setAlignment(Qt::AlignLeft);
 		
-		if (itOf_iP != refDict.constEnd() ){                      // 如果字典中能查到就按照字典中的属性创建控件，遇见 Indirect 和默认啥也不干，因为那个地位相当于一个占位符
+		if (itOf_iP != refDict.constEnd() ){                      // 如果字典中能查到就按照字典中的属性创建控件，否则进入默认回退
 			switch (itOf_iP.value().useType){
 				case templateSchema::editType::QLineEdit :{
 					QLineEdit* lineEdit = new QLineEdit(formHost);
@@ -66,7 +63,10 @@ namespace{                                                  // Anoymous BEGIN
 					formLayout->addRow(label, lineEdit);
 					return ;
 				}
-				case templateSchema::editType::QTextEdit :{
+				
+				// 留着 QTextEdit 做兼容，防止我又改坏什么东西
+				case templateSchema::editType::QTextEdit :
+				case templateSchema::editType::QPlainTextEdit :{
 					QPlainTextEdit* textEdit = new QPlainTextEdit(formHost);
 					textEdit->appendPlainText(itOf_Object.value().toString());
 					formLayout->addRow(label, textEdit);
@@ -75,7 +75,7 @@ namespace{                                                  // Anoymous BEGIN
 				case templateSchema::editType::QCheckBox :{
 					QCheckBox* checkBox = new QCheckBox(formHost);
 					if (itOf_Object.value().toBool()){
-						checkBox->setCheckState(Qt::CheckState::Checked);     // 能理解为什么要用枚举，因为选中还有半选中状态，三个状态用布尔值扛不住
+						checkBox->setCheckState(Qt::CheckState::Checked);
 					}else{
 						checkBox->setCheckState(Qt::CheckState::Unchecked);
 					}
@@ -86,7 +86,7 @@ namespace{                                                  // Anoymous BEGIN
 					QSpinBox* spinBox = new QSpinBox(formHost);
 					spinBox->setMinimum(0);
 					// 目前没有什么条目会用到负数，所以直接给你个 0 ，但是最大的话……凯尔希、牢博和牢普的年龄估计用 ULL 是存不下的哦，所以不设置上限了
-					// TM的，没人告诉我默认上限是 99 啊，
+					// TM的，没人告诉我默认上限是 99 啊？！
 					spinBox->setMaximum(INT_MAX);
 					spinBox->setValue(itOf_Object.value().toInt());
 					formLayout->addRow(label, spinBox);
@@ -97,14 +97,14 @@ namespace{                                                  // Anoymous BEGIN
 					dblSpinBox->setMinimum(0.0);
 					dblSpinBox->setMaximum(DBL_MAX);                       // 上面有坑，这里也得防着
 					dblSpinBox->setValue(itOf_Object.value().toDouble());
+					dblSpinBox->setSingleStep(0.01);
 					formLayout->addRow(label, dblSpinBox);
 					return ;
 				}
 				default :{
 		break;
 	// 上面都是干完活就跑，如果没跑，那么一定是遇到了需要默认回退的情况，所以默认是 break 然后接下面
-	// 你问为什么没写 QComboBox 因为用到 QComboBox 的都是容器，再写的话会和建树逻辑冲突，也就是出现两个地方改的同一个东西，保守起见，先不管。
-	// 所以这份注释就是告诉自己别忽略了
+	// BUG 你问为什么没写 QComboBox 因为用到 QComboBox 的都是容器，再写的话会和建树逻辑冲突，也就是出现两个地方改的同一个东西，保守起见，先不管。
 				}
 			}
 		}
@@ -131,12 +131,17 @@ namespace{                                                  // Anoymous BEGIN
 				dblSpinBox->setMinimum(0.0);
 				dblSpinBox->setMaximum(DBL_MAX);
 				dblSpinBox->setValue(itOf_Object.value().toDouble());
+				dblSpinBox->setSingleStep(0.01);
 				formLayout->addRow(label, dblSpinBox);
 				return ;
 			}
 			default :{
+		// 其他情况就别创建控件了，要么容器要么啥也没有，同时 QLabel 也别留着，赶紧回收掉
+		// 此时 label 还是存在的，但是只是被添加到了表格持有者，而表格持有者是右侧面板，右侧面板的持有者是主窗口
+		// 因此如果不删掉的话就会一直留在主窗口里等到主窗口结束再被删掉，有 Qt 父子管理机制之名但未有其实际，和内存泄漏没本质区别，
+		// 综合考虑，这个 delete 必须写
 				delete label;
-	   break;                                                  // 其他情况就别创建控件了，要么容器要么啥也没有，同时 QLabel 也别留着，赶紧回收掉
+	   break;
 			}
 		}
 }
@@ -149,7 +154,7 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 	{
 		
 		QFormLayout* form = qobject_cast<QFormLayout*>(formHost->layout());
-		if (!form){                                               // 文档中提到如果没安装 layout 就会返回一个空指针
+		if (!form){
 			form = new QFormLayout(formHost);                        // 没安装就给人家装一个
 		}
 		
