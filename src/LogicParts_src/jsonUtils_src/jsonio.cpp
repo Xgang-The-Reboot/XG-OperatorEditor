@@ -76,8 +76,7 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		file.close();
 		return false;
 	}
-	rootValue = docJson.object();
-	if(!isXG_EditorFile(rootValue.toObject())){
+	if(!isXG_EditorFile(docJson.object())){
 		if( responseCode ){
 			*responseCode = Responses::Forbbidon;
 		}
@@ -88,7 +87,7 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 	}
 	
 	// 下面这个太绝对了，初代文件和新版文件没啥底层区别，无非就是结构和内容多寡的区别
-	if (!isLatestVersion(rootValue.toObject())){
+	if (!isLatestVersion(docJson.object())){
 		if (responseCode){
 			*responseCode = Responses::OutOfDate;
 		}
@@ -98,6 +97,7 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		return false;
 	}
 	
+	rootValue = docJson.object();
 	file.close();                                              // 用完别忘了还回去
 	qDebug() << "位于 " << filePath << " 的文件被成功打开";
 	if( responseCode ){
