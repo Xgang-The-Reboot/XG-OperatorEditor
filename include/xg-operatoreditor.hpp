@@ -6,6 +6,7 @@
 #include <QModelIndex>
 #include <QHash>
 #include <memory>
+#include <QIcon>
 
 # include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 # include "LogicParts/jsonUtils/jsonio.hpp"

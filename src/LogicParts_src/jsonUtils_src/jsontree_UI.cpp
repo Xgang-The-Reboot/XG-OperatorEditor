@@ -204,6 +204,7 @@ const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPa
 	
 	// BUG:
 	// 我靠怎么标量翻译能翻译到但是排序不排了？？？
+	// 推测是 render 创建控件的时候出问题了
 	
 	// NOTICE:
 	// 这两个 bug 不影响所有数组标题获取，因为数组元素不走翻译系统，但也仅仅是标题的获取

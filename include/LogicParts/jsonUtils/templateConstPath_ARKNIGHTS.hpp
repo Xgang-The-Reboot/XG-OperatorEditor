@@ -18,8 +18,8 @@
 
 namespace templates_AK{                                          // BEGIN
 namespace path{                                             // BEGIN
-// 模板文件路径肯定得继续留着（虽然不能是这个路径），到时候让模板文件作为程序内嵌资源的一部分分发出去
-inline const QString EXAMPLE_FILE = "../../doc/ExampleOperator.json";
+// NOTICE 已迁移到 QRC 系统！
+inline const QString EXAMPLE_FILE = ":/template_AK/Resources/ExampleOperator.json";
 
 /* NOTICE
  * 第一版文件中每个对象都会有 .meta 信息，导致了文件的臃肿，第二版文件是一次“扁平化更新”（请参照 Minecraft 1.13 更新）
@@ -27,7 +27,7 @@ inline const QString EXAMPLE_FILE = "../../doc/ExampleOperator.json";
  * （我明确表示 FXXK 加密存储，但和 C/C++ 本身一样：我给你了自由，代价是我不能时刻周到地保证你的所作所为都有人兜底）
  * 所以我对于是否启用这里的硬编码的最有效而且是唯一的标准是
  * 看一眼 isFor_XG-editor 、 templateType 、 schemaVersion ，仅此而已
- * 同时设置了默认回退防止文件根本开不动
+ * 同时设置了默认回退防止文件根本开不动(那不就是普通 JSON 文档编辑器吗)
  * 
  * 真有用户作死那我也没招
  */
@@ -37,7 +37,7 @@ inline const JsonIO::JsonPath archiveOperator= {
 	JsonIO::PathNode::fromKey(QStringLiteral("Operator")),  
 };
 
-// 该位置指向存有干员 基本信息 的 对象，可以使用该路径访问这几个键
+// 该位置指向存有干员 基本信息 的 对象，可以使用该路径访问这几个键 BEGIN
 // Scalars
 // Name
 // Code
@@ -64,6 +64,7 @@ inline const JsonIO::JsonPath archiveDate_Of_Birth= {
 	JsonIO::PathNode::fromKey(QStringLiteral("Basic")), 
 	JsonIO::PathNode::fromKey(QStringLiteral("Date_of_Birth")), 
 };
+// -------------------------------------------------------- END
 
 // 该位置指向存有干员 基本信息->所有标量的 对象
 inline const JsonIO::JsonPath archiveBasic_Scalars = {

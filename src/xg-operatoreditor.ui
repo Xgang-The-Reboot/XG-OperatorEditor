@@ -25,6 +25,10 @@
   <property name="windowTitle">
    <string extracomment="主编辑器视图">XG干员档案编辑器</string>
   </property>
+  <property name="windowIcon">
+   <iconset resource="buildInResources.qrc">
+    <normaloff>:/General/Resources/Logo.svg</normaloff>:/General/Resources/Logo.svg</iconset>
+  </property>
   <widget class="QWidget" name="mainView">
    <property name="minimumSize">
     <size>
@@ -151,6 +155,8 @@
    </property>
   </action>
  </widget>
- <resources/>
+ <resources>
+  <include location="buildInResources.qrc"/>
+ </resources>
  <connections/>
 </ui>
