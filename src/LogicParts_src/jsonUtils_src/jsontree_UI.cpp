@@ -6,9 +6,11 @@
 namespace{                                                  // Anoymous BEGIN
 QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(const QList<templateSchema::itemProperty>& listOf_iP){
 	QHash<QString, templateSchema::itemProperty> resultHashTable;
+	resultHashTable.reserve(10);                               // 预留十个位置
 	for (const auto& iP : listOf_iP){
 	 resultHashTable[iP.key] = iP;
 	}
+	resultHashTable.squeeze();                                 // 用不完的空间再释放
 	return resultHashTable;
 }
 
@@ -169,6 +171,7 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
   )
 {
 	QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> resultHashTable;
+	resultHashTable.reserve(40);
 	
 	for (const auto& path : pathSheet){
 		if (path.isEmpty()){
@@ -181,20 +184,14 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 		const auto& parentPath = path.mid(0, path.size()-1);
 		resultHashTable[parentPath].append(path);                 // 自动处理分类关系，层数不对自动开新键值对
 	}
+	// 测出来模板文件会让 QHash 有 34 个键值对，那就设置一个 40 吧
+	resultHashTable.squeeze();
 	return resultHashTable;
 }
 
 
 const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
 	
-
-	// BUG:
-	// 通用表根本没法使用，原因：会被上层给抢占掉，因为判定逻辑是 isUnder
-	// SOLUTION:
-	// 对这些路径进行特别判断，能命中就返回通用字典，但是那样维护起来太麻烦
-	// 大肥鱼注意到目前所有的通用内容都是数组里的元素，所以可以检查路径尾巴的类型，发现是数组下标直接返回通用表
-	// NOTICE 已经修复，提交时作为存档
-
 	// 我靠怎么标量翻译能翻译到但是排序不排了？？？
 	// 推测是 render 创建控件的时候出问题了
 	// 确定了，是 render 函数根本就没写排序，所以不是 bug 是 功能缺失
