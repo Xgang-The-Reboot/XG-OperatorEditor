@@ -1,16 +1,15 @@
 # XG-OperatorEditor
 一个用 Qt 和 C++ 原生实现的明日方舟干员档案编辑器
 
-> [IMPORTANT]
+> [!IMPORTANT]
 > 本自述文件目前仍处于草稿阶段，在结束撰写之前不会开源，最多仅用于小范围分发
 
 ## 项目概况
 本项目是主要是做一个 以 Qt 为框架的 Json 编辑器（明日方舟干员档案特化……不一定哦，但是我喜欢玩粥，所以就从方舟开始）
-相关设计材料 被放在了 `DesignMaterials` 文件夹，包括设计构想和一些资产（比如示例文件、图标SVG甚至自己的小彩蛋）
-本工程的文档，比如 `TODOs` 被放在 `doc` 文件夹
+目前正在进行 **扁平化更新 Part.2 -- 协议独立**
 
 ## 版权声明
-本工程中的所有代码均按照 GPLv3 进行开源分发。
+本工程中的所有代码按照规划均按照 GPLv3 进行开源分发（目前没有完全决定）。
 `doc` 文件夹下的 `ExampleOperator.json` 仅用于程序功能示意
 所有的游戏相关资源，包括术语、设定、世界观等资源版权归其对应版权方所有，目前使用如下：
 - 《明日方舟》 -- HYPERGRYPH 鹰角网络
@@ -41,19 +40,28 @@
 |   |LogicParts/	(逻辑模块)
 |   |   |jsonUtils/	(Json处理)
 |   |   |   |- json*.hpp	 (所有半通用json处理逻辑)
-|   |   |   |- templateConstPath_*.hpp 	(模板文件的对应路径和目录译名速查表，* 代表模板游戏名称，当前只有 ARKNIGHTS/明日方舟 )
+|   |   |   |- templateConstPath_*.hpp 	(模板文件的对应路径和目录译名速查表，* 代表模板游戏名称，当前只有 ARKNIGHTS/明日方舟 )(即将废弃)
 |   |   |- editArea_UI.hpp 	(对编辑区进行处理)
 |   |   |- templates.hpp 	(各类模板对应的元素和常量值速查表)
 |   |- xg-operatoreditor.hpp 	(项目主类)
 |
 |[[src]]/	(项目源码文件)
 |   |LogicParts_src/* 	(该目录所有文件均是对头文件的实现)
+|   |Resources/*	(该项目的所有外部资源，比如示例文件/Logo 等资产)
+|   |- buildInResources.qrc		(资源管理文件)
 |   |- CMakeLists.txt
 |   |- mian.cpp 	(主函数)
-|   |- xg-operatoreditor	 (对相应头文件的实现)
-|   |- *.ui	 (编辑器主 UI)
+|   |- xg-operatoreditor.cpp	 (对相应头文件的实现)
+|   |- *.ui	 (编辑器主 UI 请使用 Qt Widget Designer 打开)
 |
 ```
+## 提交日志中的符号示意
+`++` 增添了新内容
+`--` 删除了部分内容
+`**` 修改了一些已有内容
+`!!` 自查时发现的 Bug/功能缺失/功能缺陷 等问题
+`??` 自己的一些思考和疑问
+
 ## AI 使用披露
 我使用了 AI 来辅助我的开发、文档生成和过程答疑。但是并未让 AI 直接操作我的源代码
 **使用的模型：** `deepseek V4.1-flash`
