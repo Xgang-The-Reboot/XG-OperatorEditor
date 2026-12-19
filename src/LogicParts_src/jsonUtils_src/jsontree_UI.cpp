@@ -191,10 +191,6 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 
 
 const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
-	
-	// 我靠怎么标量翻译能翻译到但是排序不排了？？？
-	// 推测是 render 创建控件的时候出问题了
-	// 确定了，是 render 函数根本就没写排序，所以不是 bug 是 功能缺失
 
 	// 难绷，忘了先判空了，直接对一个空路径取最后只能取到 棍木 
 	if (!path.isEmpty() && path.last().type == JsonIO::PathType::index)

@@ -1,6 +1,9 @@
 # XG-OperatorEditor
 一个用 Qt 和 C++ 原生实现的明日方舟干员档案编辑器
 
+> [IMPORTANT]
+> 本自述文件目前仍处于草稿阶段，在结束撰写之前不会开源，最多仅用于小范围分发
+
 ## 项目概况
 本项目是主要是做一个 以 Qt 为框架的 Json 编辑器（明日方舟干员档案特化……不一定哦，但是我喜欢玩粥，所以就从方舟开始）
 相关设计材料 被放在了 `DesignMaterials` 文件夹，包括设计构想和一些资产（比如示例文件、图标SVG甚至自己的小彩蛋）
@@ -39,7 +42,7 @@
 |   |   |jsonUtils/	(Json处理)
 |   |   |   |- json*.hpp	 (所有半通用json处理逻辑)
 |   |   |   |- templateConstPath_*.hpp 	(模板文件的对应路径和目录译名速查表，* 代表模板游戏名称，当前只有 ARKNIGHTS/明日方舟 )
-|   |   |- editArea_UI.hpp 	(对编辑区进行处理，目前进度在这里)
+|   |   |- editArea_UI.hpp 	(对编辑区进行处理)
 |   |   |- templates.hpp 	(各类模板对应的元素和常量值速查表)
 |   |- xg-operatoreditor.hpp 	(项目主类)
 |

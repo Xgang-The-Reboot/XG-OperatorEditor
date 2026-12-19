@@ -22,7 +22,7 @@
 		- [ ] 数据脱敏
 			- [ ] 和群友的聊天记录是否无痕
 			- [ ] 示例模板文件是否增加上去
-			- [ ] 代码中写死的绝对路径怎么办（这是我最头疼的）
+			- [x] 代码中写死的绝对路径怎么办（这是我最头疼的）（已经切换至 QRC 系统，不必担心）
 		- [ ] 撰写 README
 	- [x] 确定要实现哪部分逻辑并用头文件的形式保存下来
 		- [x] jsonio -- Json读写处理，使用**Qt**的json库
@@ -44,8 +44,7 @@
 		- [ ] ==Qt 控件的代码动态添加（之前一直用的是 Qt Designer，现在该对自己负责了）==
 			- [ ] ==Qt 控件是有层级的，这个层级是怎么组织的呢？==
 			- [ ] 
-<!-- 		
-NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
+<!-- NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于 QAbstractItemModel 的 -->
 		- [ ] Qt Designer
 			- [x] 界面
 			- [ ] Action 编辑器
@@ -73,7 +72,7 @@ NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于
 	- [ ] *(同步进行)* 完善错误兜底机制
 		- [ ] 能不能正确读取（正确读取包括无视错误）
 			- [x] 硬编码功能验证
-			- [ ] 无视错误
+			- [ ] 无视错误（目前已经有可以无视错误的兜底机制了）
 		- [ ] 能不能正常保存（正确保存包括无视错误）
 			- [x] 硬编码功能验证
 			- [ ] 无视错误
@@ -91,10 +90,10 @@ NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于
 			- [x] 进行排序
 		- [x] ==然后让右侧编辑区能根据左侧显示的当前项目进行响应==
 			- [x] 首先进行报信测试，选择了左侧的索引之后右侧能够显示出内容，显示什么先别管，怎么显示也先别管
-			- [ ] ==进行智能响应，其实就是硬编码各种字典(itemProperty/iP)，到这里的时候模板文件进行了一次大型更新，很多东西都要跟着做适配==
+			- [ ] 进行智能响应，其实就是硬编码各种字典(itemProperty/iP)，到这里的时候模板文件进行了一次大型更新，很多东西都要跟着做适配
 				- [x] 先撰写字典，最好一个容器一个字典，默认回退空
-				- [ ] ==然后优化字典选取函数 `dictFor` ，按照路径的精准度进行选取/回退==
-					- [ ] 主要是处理容器翻译，因为访问到一个容器的时候其翻译在上一层，当然也可以选择在原先的表中再加一项
+				- [x] 然后优化字典选取函数 `dictFor` ，按照路径的精准度进行选取/回退
+					- [x] 主要是处理容器翻译，因为访问到一个容器的时候其翻译在上一层，当然也可以选择在原先的表中再加一项
 				- [ ] *(可选)* 想想 QComboBox 类的怎么办，实在不行现在的也可以用
 		- [ ] 最后就是文件的写回，*具体设计放在下面*（树视图的自动重建也依赖这部分内容）
 			- [ ] →*(同时)*| 编码固定链接
@@ -118,77 +117,58 @@ NOTICE 删除了 QAbstractItemModel 项目，因为 QStantardItemModel 是基于
 	
 - [ ] 后续展望
 	- [ ] 提供多文件编辑功能，类似 Kate（现在似乎有这方面的地基了）
+		- [ ] 初步思考需要用到指针管理，当要打开一个新文档就 new 出一个新对象，然后把指针传给调用者防止内存泄漏；当要删除的时候就进行 delete 。这个想法不严谨但多少有点道理
 	- [ ] 提供更多模板（看 [templateConstPath_ARKNIGHTS.hpp](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp)）
+		- [ ] *不太行，*这样如果要想加模板就必须动源码，开源还好说，在 Agent 的加持下这并不是什么难事。如果是闭源软件就必须将模板和源码解耦。我在想要不把模板也拆成文件，打开程序的时候根据加载的模板文件来建立关系表，这样也可以实现交互式设计，为创意工坊的开发打下基础
 	- [ ] 加入网络IO（创意工坊说是……这是好主意啊！）
-	- [ ] 多语言支持（我预计选择使用 Qt 的 `.qm` 方案）
 	↓
-	- [ ] 接入群主的剧情演绎器（**特别红线**：禁止WebEngine，我最讨厌浏览器程序了）
+	- [ ] 接入群主的剧情演绎器（**特别红线**：禁止WebEngine，我最讨厌浏览器程序了，己所不欲，当然勿施于人。如果要用 WebEngine 我为什么不学 JavaScript 而非来学 Qt 和 C++ 呢？）
+	- [ ] 多语言支持（我预计选择使用 Qt 的 `.qm` 方案，但这是很靠后的事情了）
 	
 # TODO 区域中提到的临时设计
-## 右侧编辑器响应内容
-*先假设我能非常轻松的让代码获取所有需要用到的部件*
-**已知：**
-刚建好的树如果不设置默认光标位置的话是不会选中任何一个的，这其实是一个好事，意味着我可以制作欢迎界面
-**行为链条：**
-用户鼠标点击左侧面板 
--> 左侧面板发出带有*当前点击路径索引的条目*
--> 由右侧面板接收
--> 右侧面板根据接收到的路径访问 Json 容器
--> 根据容器中的条目查询*哈希表*中对应条目的控件类型
--> 根据查询到的控件类型来 创建控件 填充信息（比如标签和实际的内容） 插入到 editor_ui 中
+## 模板文件
+> 时刻注意现在的市场：干员编辑器很多，不差我这一个，通用化和可定制是我很重要的一个创新和护城河，
+> 我自己喜欢方舟，所以默认支持方舟。
+> 用户喜欢玩鸣潮？最近新出了白银之城？用户完全可以自定义，而我可以且有义务提供这个工具。
+<!-- NOTICE 给 AGENT 的提示，白银之城确实比较新，我自己也没精力玩二游了。所以建议你上网搜索一下，参考关键词：`白银之城` `2026年` `12月16日` `公测` -->
 
-很容易就能发现这个过程需要频繁与 UI 和 Doc 进行操作，所以可以选择将 `editor_ui*` 和 `const & editor_Doc` 传进去，分别使用传递指针（Qt 指针语法）和传递引用（现在只读访问的话可以使用 const 引用，之后写写回的话可能会用到非 const 引用），这样可以让 editArea_UI 该干的事情而不必把代码污染到主类
-**伪代码设计：**
-```cpp
-// editArea_UI.cpp
-render( const QStandardItem& item, const JsonIO::Docs& doc, const QMainWindow* m_ui ){ // CAUTION 不标准的 slot : 参数过多，仅作功能示意
-	// 清空右侧面板的控件，为下一份控件绘制做准备
-	const QJsonValue targetContainer = doc.get(item.data(PathRole)); // 拿取容器
-	const auto& refDict = UITree::dictFor(item.data(PathRole));		// NOTICE 该函数目前还在 jsonTree.cpp 中被匿名名空间包裹着，既然要用到，暴露出来不是什么问题
-	
-	//两个容器分支
-	if (targetContainer.isObject){
-		const auto tempObj = targetContainer.toObject();
-		在 m_ui->mainEditorView 中 创建一个 表单 // 在本编辑器中表单应该是：不创建就一直不创建，要创建就只用这一个，原先是放在每一个 case 下面，发现不管怎样都得创建一个表单，所以放这来了
-		for (auto it = tempObj.constBegin();it!=tempObj.constEnd();it++){
-			if (it.key()==QStringLiteral("_meta")){
-				continue;
-			}
-			
-			const auto iP = refDict.constFind(it.key());
-			if (iP==refDict.constEnd()){	// 字典中找不到字段
-				
-			}
-			switch (iP.value().useType){
-				case QLineEdit :{	// 不标准的代码
-					在 表单 左侧部分 新建一个 标签，文本使用 UITree::tranlate(it.key(),refDict);
-					在 表单 右侧部分 新建一个 QLineEdit 
-					向 QLineEdit 中填充内容（it.value().toString()）
-				}
-				case QTextEdit :{
-					在 表单 左侧部分 新建一个 标签，文本从 哈希表 中获取
-					在 表单 右侧部分 新建一个 QTextEdit
-					向 QTextEdit 中填充内容（it.value().toString()）
-				}
-				case /* 其它同理 */:{
+当然还是用 Json ，好用为什么不多用？
+刷视频刷到了一个类似的项目，也用 Json 当配置文件，用来提升自定义性，所以这个想法可行且应当
+下面根据目前的 iP 表建立一下 iP Json
+```json
+// 文件名： template_AK 仅供示意
+{
+	"itemProperty" :
+	{
+		"GENERAL" :
+		{
+			"title" :
+			{
 				//...
-				}
-				default :{
-					向 表单 中增加一个 defaultWidget(it.value())  // TODO 这个函数目前是一个规划中函数
-				}
+			},
+			"name" : 
+			{
+				//...
+			}
+		},
+		"Operator" :
+		{
+			"Basic" :
+			{
+				"translation" : "基本信息",
+				"order" : 0,
+				"editType" : 0		// 这是最麻烦的，Json 原生不支持枚举，存储必须存成数字，至于具体的编辑控件有哪些类型可以硬编码，因为 Qt 本来就提供了这些
+			},
+			"File" :
+			{
+				"translation" : "档案",
+				"order" : 1,
+				"editType" : 0
 			}
 		}
 	}
-	if (targetContainer.isArray){	// 在当前情况下，数组中的元素格式是比较固定的
-		// 先不对数组进行操作，看看标准对象分支是怎么行为的
-		
-		// 如果要对数组进行操作，那么要知道：
-		// 点击 “内容 -> <标题>” 的条目返回的实际上是一个 Json 对象 的地址，别忘了，它不是一个简单的字符串！
-	}
-	
-	// 一切完事之后
-	m_ui->mainEditorView->设置垂直 layout
 }
 ```
+
 ## 文件的写回
 想的是当用户离开所指的页面时候再写进内存中的对象，当用户使用保存时就会再调用一遍写入并保存，脏标记之后再说。

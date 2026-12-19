@@ -43,8 +43,8 @@ enum class editType {
 // 单个字段的显示属性。
 // 组织方式类似 JsonPath，把一个 条目 需要的信息打包在一起。
 struct itemProperty {
-    QString key = QStringLiteral("NONE");                 // 原始键
-    QString title = QStringLiteral("未定义");              // 要替换显示的 title
+    QString key = QStringLiteral("__NONE__");                  // 原始键
+    QString title = QStringLiteral("__未定义__");              // 要替换显示的 title
     int order = -1;                                      // 在表上的顺序
     editType useType = editType::Auto;                   // 使用的编辑控件
 };
