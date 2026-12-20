@@ -1,6 +1,7 @@
 <RCC>
   <qresource prefix="template_AK">
     <file>Resources/ExampleOperator.json</file>
+    <file>Resources/config_AK.json</file>
   </qresource>
   <qresource prefix="General">
     <file>Resources/Logo.svg</file>

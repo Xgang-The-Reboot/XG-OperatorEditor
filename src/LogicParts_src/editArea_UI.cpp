@@ -45,7 +45,7 @@ namespace{                                                  // Anoymous BEGIN
 	// 参数全部都是直接“穿透”到本函数中的，所以更坐实了该函数依附于 render 函数的本质
 	void creatWidget(
 	 const QJsonObject::const_iterator& itOf_Object
-   , const QHash<QString, templateSchema::itemProperty>& refDict
+   , const QHash<QString, generalSchema::itemProperty>& refDict
    , QWidget* formHost
    , QFormLayout* formLayout
    ){
@@ -57,7 +57,7 @@ namespace{                                                  // Anoymous BEGIN
 		
 		if (itOf_iP != refDict.constEnd() ){                      // 如果字典中能查到就按照字典中的属性创建控件，否则进入默认回退
 			switch (itOf_iP.value().useType){
-				case templateSchema::editType::QLineEdit :{
+				case generalSchema::editType::QLineEdit :{
 					QLineEdit* lineEdit = new QLineEdit(formHost);
 					lineEdit->setText(itOf_Object.value().toString());
 					formLayout->addRow(label, lineEdit);
@@ -65,14 +65,14 @@ namespace{                                                  // Anoymous BEGIN
 				}
 				
 				// 留着 QTextEdit 做兼容，防止我又改坏什么东西
-				case templateSchema::editType::QTextEdit :
-				case templateSchema::editType::QPlainTextEdit :{
+				case generalSchema::editType::QTextEdit :
+				case generalSchema::editType::QPlainTextEdit :{
 					QPlainTextEdit* textEdit = new QPlainTextEdit(formHost);
 					textEdit->appendPlainText(itOf_Object.value().toString());
 					formLayout->addRow(label, textEdit);
 					return ;
 				}
-				case templateSchema::editType::QCheckBox :{
+				case generalSchema::editType::QCheckBox :{
 					QCheckBox* checkBox = new QCheckBox(formHost);
 					if (itOf_Object.value().toBool()){
 						checkBox->setCheckState(Qt::CheckState::Checked);
@@ -82,7 +82,7 @@ namespace{                                                  // Anoymous BEGIN
 					formLayout->addRow(label, checkBox);
 					return ;
 				}
-				case templateSchema::editType::QSpinBox :{
+				case generalSchema::editType::QSpinBox :{
 					QSpinBox* spinBox = new QSpinBox(formHost);
 					spinBox->setMinimum(0);
 					// 目前没有什么条目会用到负数，所以直接给你个 0 ，但是最大的话……凯尔希、牢博和牢普的年龄估计用 ULL 是存不下的哦，所以不设置上限了
@@ -92,7 +92,7 @@ namespace{                                                  // Anoymous BEGIN
 					formLayout->addRow(label, spinBox);
 					return ;
 				}
-				case templateSchema::editType::QDoubleSpinBox :{
+				case generalSchema::editType::QDoubleSpinBox :{
 					QDoubleSpinBox* dblSpinBox = new QDoubleSpinBox;
 					dblSpinBox->setMinimum(0.0);
 					dblSpinBox->setMaximum(DBL_MAX);                       // 上面有坑，这里也得防着

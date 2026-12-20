@@ -37,6 +37,8 @@ private:
 	void rederProxy(const QModelIndex& item);
 	void checkDocLoad(const JsonIO::Docs& doc) const;
 	
+	// 目前先用方舟模板测试
+	JsonIO::Docs configDoc = JsonIO::Docs(templates_AK::path::CONFIG_AK); 
     JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);

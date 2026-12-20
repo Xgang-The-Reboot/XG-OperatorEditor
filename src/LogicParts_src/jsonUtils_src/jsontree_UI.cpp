@@ -4,8 +4,8 @@
 #include <climits>
 
 namespace{                                                  // Anoymous BEGIN
-QHash<QString, templateSchema::itemProperty> get_iP_Hash_For(const QList<templateSchema::itemProperty>& listOf_iP){
-	QHash<QString, templateSchema::itemProperty> resultHashTable;
+QHash<QString, generalSchema::itemProperty> get_iP_Hash_For(const QList<generalSchema::itemProperty>& listOf_iP){
+	QHash<QString, generalSchema::itemProperty> resultHashTable;
 	resultHashTable.reserve(10);                               // 预留十个位置
 	for (const auto& iP : listOf_iP){
 	 resultHashTable[iP.key] = iP;
@@ -28,63 +28,63 @@ bool isUnder(const JsonIO::JsonPath& comparedPath, const JsonIO::JsonPath& prefi
 
 // 注意这些返回引用的函数都是返回静态变量的引用，静态变量的地址和堆栈无关
 // -------------------------------------------------------------- BEGIN
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_GENERAL()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_GENERAL()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_General);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_General);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_Operator()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_Operator()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Operator);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Operator);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_Basic()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_Basic()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Basic);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Basic);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_BasicScalars()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_BasicScalars()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_BasicScalars);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_BasicScalars);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_BasicDate_of_Birth()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_BasicDate_of_Birth()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_BasicDate_of_Birth);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_BasicDate_of_Birth);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_LINGUIST()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_LINGUIST()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Linguist);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Linguist);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_Promotion()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_Promotion()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Promotion);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Promotion);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_File()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_File()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_File);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_File);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_Clinical()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_Clinical()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Clinical);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Clinical);
 	return result;
 }
 
-const QHash<QString, templateSchema::itemProperty>& iP_Hash_Story()
+const QHash<QString, generalSchema::itemProperty>& iP_Hash_Story()
 {
-	static const QHash<QString, templateSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Story);
+	static const QHash<QString, generalSchema::itemProperty> result = get_iP_Hash_For(templates_AK::schema::itemProperty_Story);
 	return result;
 }
 
@@ -190,7 +190,7 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 }
 
 
-const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
+const QHash<QString, generalSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path){
 
 	// 难绷，忘了先判空了，直接对一个空路径取最后只能取到 棍木 
 	if (!path.isEmpty() && path.last().type == JsonIO::PathType::index)
@@ -235,7 +235,7 @@ const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPa
 // 用来获取标题的，是 makeModel 的附属函数
 QString translate(
 const QString& src_text
-, const QHash<QString, templateSchema::itemProperty>& dictionary 
+, const QHash<QString, generalSchema::itemProperty>& dictionary 
 ){
 	QString translation;
 	if (dictionary.contains(src_text)){

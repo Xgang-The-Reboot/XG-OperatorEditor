@@ -19,7 +19,7 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
    , this
    , &XG_OperatorEditor::rederProxy
   );
-	  
+	
 }
 
 XG_OperatorEditor::~XG_OperatorEditor() = default;

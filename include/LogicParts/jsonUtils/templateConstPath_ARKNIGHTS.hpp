@@ -20,6 +20,7 @@ namespace templates_AK{                                          // BEGIN
 namespace path{                                             // BEGIN
 // NOTICE 已迁移到 QRC 系统！
 inline const QString EXAMPLE_FILE = ":/template_AK/Resources/ExampleOperator.json";
+inline const QString CONFIG_AK = ":/template_AK/Resources/config_AK.json";
 
 /* NOTICE
  * 第一版文件中每个对象都会有 .meta 信息，导致了文件的臃肿，第二版文件是一次“扁平化更新”（请参照 Minecraft 1.13 更新）
@@ -176,8 +177,8 @@ namespace schema{                                           // shema BEGIN
 
 // 让 templates_AK 继续可以使用 itemProperty / editType 这两个名字，
 // 同时也允许其它模板直接使用 templateSchema::itemProperty。
-using templateSchema::editType;
-using templateSchema::itemProperty;
+using generalSchema::editType;
+using generalSchema::itemProperty;
 
 // 厚礼蟹，上一次提交刚把通用表删了现在又加回来了
 // 但是这个通用表不是为了翻译的，是为了排 title 和 text 这种内容的

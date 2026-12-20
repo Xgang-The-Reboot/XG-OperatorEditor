@@ -1,8 +1,60 @@
 #include "LogicParts/templates.hpp"
 #include "LogicParts/jsonUtils/jsonio.hpp"
 
-// 我知道可以直接 return 一个对象，但是那样不太好读，所以使用创建变量操作再统一返回的方式
-// 这些函数需要依赖 templateConstPath_*.hpp 文件中的固定路径配合和实现稳定的效果
+
+generalSchema::editType generalSchema::editType_cast(const QString& eT_String)
+{
+	if (eT_String == QStringLiteral("QLineEdit")){
+	 return editType::QLineEdit;
+   }
+	if (eT_String == QStringLiteral("QPlainTextEdit") || eT_String == QStringLiteral("QTextEdit")){
+	 return editType::QPlainTextEdit;
+   }
+	if (eT_String == QStringLiteral("QComboBox")){
+	 return editType::QComboBox;
+   }
+	if (eT_String == QStringLiteral("QCheckBox")){
+	 return editType::QCheckBox;
+   }
+	if (eT_String == QStringLiteral("QSpinBox")){
+	 return editType::QSpinBox;
+   }
+	if (eT_String == QStringLiteral("QDoubleSpinBox")){
+	 return editType::QDoubleSpinBox;
+   }
+	return editType::Auto;
+}
+
+// 该函数错误检查机制并不完善
+const generalSchema::itemProperty generalSchema::iP_cast(
+	const QJsonObject::const_iterator& fromConfig, 
+	JsonIO::Responses* responseCode
+  ){
+	generalSchema::itemProperty result;
+	
+	result.key = fromConfig.key();                             // key 一定存在，否则参数根本传不来
+	if (fromConfig.value().isObject()){
+		const auto& v = fromConfig.value().toObject();
+		if (v.contains("editType")){
+			result.useType = editType_cast(v.value("editType").toString());
+		}
+		if (v.contains("order")){
+			result.order = v.value("order").toInt();
+		}
+		if (v.contains("translation")){
+			result.title = v.value("translation").toString();
+		}
+		if (v.contains("enum")){
+			result.enumLocation = JsonIO::subPath({JsonIO::PathNode::fromKey("enums")}, v.value("enum").toString());
+		}
+	}else{
+		if (responseCode){
+			*responseCode = JsonIO::Responses::NotAnObject;
+		}
+	}
+	return result;
+}
+
 
 QJsonObject templates_AK::createGeneralObj(){
 	

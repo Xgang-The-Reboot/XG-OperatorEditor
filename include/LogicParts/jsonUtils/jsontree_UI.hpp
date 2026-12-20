@@ -34,11 +34,11 @@ namespace UITree{                                               // Ui BEGIN
 
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
 	
-	const QHash<QString, templateSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path);
+	const QHash<QString, generalSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path);
 	
 	QString translate(
 		const QString& src_text
-	, const QHash<QString, templateSchema::itemProperty>& dictionary 
+	, const QHash<QString, generalSchema::itemProperty>& dictionary 
 	);
 
 	

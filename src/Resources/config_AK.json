@@ -1,0 +1,399 @@
+{
+    ".declaration": {
+        "isFor_XG-editor" : true,
+        "Name": "程序配置_明日方舟",
+        "Type_Match": "ARKNIGHTS",
+        "Schema_Version": 2
+    },
+    "anchors": {
+        "operatorName": [
+            "Operator",
+            "Basic",
+            "Name",
+            "Chinese_Simplified"
+        ]
+    },
+    "enums": {
+        "CodeList": [
+            "未定义",
+            "支援机械",
+            "预备干员",
+            "正式干员",
+            "精英干员",
+            "资深干员",
+            "高级资深干员"
+        ],
+        "PhysicalExam": [
+            "缺陷",
+            "较差",
+            "普通",
+            "标准",
+            "优良",
+            "卓越"
+        ]
+    },
+    "itemProperty": {
+        "GENERAL": {
+            "name": {
+                "editType": "QLineEdit",
+                "order": 0,
+                "translation": "物品名称"
+            },
+            "need": {
+                "editType": "QSpinBox",
+                "order": 1,
+                "translation": "需求量"
+            },
+            "story": {
+                "editType": "QPlainTextEdit",
+                "order": 2,
+                "translation": "故事文本"
+            },
+            "text": {
+                "editType": "QPlainTextEdit",
+                "order": 1,
+                "translation": "正文"
+            },
+            "title": {
+                "editType": "QLineEdit",
+                "order": 0,
+                "translation": "标题"
+            }
+        },
+        "LINGUIST": {
+            "Chinese_Simplified": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "中文"
+            },
+            "Code": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "代号"
+            },
+            "English": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "英文"
+            },
+            "Japanese": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "日文"
+            },
+            "Korean": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "韩文"
+            },
+            "Name": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "真名"
+            },
+            "Russian": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "俄文"
+            },
+            "Traditional_Chinese": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "繁体中文"
+            }
+        },
+        "Operator": {
+            "Base_Skills": {
+                "editType": "Indirect",
+                "order": 3,
+                "translation": "基建技能"
+            },
+            "Basic": {
+                "editType": "Indirect",
+                "order": 0,
+                "translation": "基本信息"
+            },
+            "File": {
+                "editType": "Indirect",
+                "order": 7,
+                "translation": "档案"
+            },
+            "Operator_Modules": {
+                "editType": "Indirect",
+                "order": 5,
+                "translation": "模组"
+            },
+            "Potential": {
+                "editType": "Indirect",
+                "order": 6,
+                "translation": "潜能"
+            },
+            "Promotion": {
+                "editType": "Indirect",
+                "order": 4,
+                "translation": "晋升"
+            },
+            "Skill": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "技能"
+            },
+            "Talent": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "天赋"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "干员总览"
+            }
+        },
+        "Operator/Basic": {
+            "Code": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "代号"
+            },
+            "Date_of_Birth": {
+                "editType": "Indirect",
+                "order": 3,
+                "translation": "出生日期"
+            },
+            "Name": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "真名"
+            },
+            "Scalars": {
+                "editType": "Indirect",
+                "order": 0,
+                "translation": "基础标量"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "基础信息"
+            }
+        },
+        "Operator/Basic/Code": {
+            "ref": "LINGUIST"
+        },
+        "Operator/Basic/Date_of_Birth": {
+            "Day": {
+                "editType": "QSpinBox",
+                "order": 2,
+                "translation": "日"
+            },
+            "Month": {
+                "editType": "QSpinBox",
+                "order": 1,
+                "translation": "月"
+            },
+            "Year": {
+                "editType": "QSpinBox",
+                "order": 0,
+                "translation": "年"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "出生日期"
+            }
+        },
+        "Operator/Basic/Name": {
+            "ref": "LINGUIST"
+        },
+        "Operator/Basic/Scalars": {
+            "Belong_To": {
+                "editType": "QLineEdit",
+                "order": 8,
+                "translation": "阵营"
+            },
+            "Branch": {
+                "editType": "QLineEdit",
+                "order": 2,
+                "translation": "分支"
+            },
+            "Class": {
+                "editType": "QLineEdit",
+                "order": 1,
+                "translation": "职业"
+            },
+            "Combat_Experience": {
+                "editType": "QLineEdit",
+                "order": 5,
+                "translation": "战斗经验"
+            },
+            "From": {
+                "editType": "QLineEdit",
+                "order": 7,
+                "translation": "出身地"
+            },
+            "Gender": {
+                "editType": "QLineEdit",
+                "order": 4,
+                "translation": "性别"
+            },
+            "Height": {
+                "editType": "QSpinBox",
+                "order": 10,
+                "translation": "身高"
+            },
+            "Internal_Name": {
+                "editType": "QLineEdit",
+                "order": 3,
+                "translation": "内部代号"
+            },
+            "Place_of_Birth": {
+                "editType": "QLineEdit",
+                "order": 6,
+                "translation": "出生地"
+            },
+            "Race": {
+                "editType": "QLineEdit",
+                "order": 9,
+                "translation": "种族"
+            },
+            "Star": {
+                "editType": "QSpinBox",
+                "order": 0,
+                "translation": "星级"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "基础标量"
+            }
+        },
+        "Operator/File": {
+            "Clinical_Analysis_AND_Physical_Exam": {
+                "editType": "Indirect",
+                "order": 0,
+                "translation": "基础健康检查"
+            },
+            "Dialogue": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "语音记录"
+            },
+            "Story": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "履历"
+            },
+            "Trivia": {
+                "editType": "Indirect",
+                "order": 3,
+                "translation": "逸闻"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "档案"
+            }
+        },
+        "Operator/File/Clinical_Analysis_AND_Physical_Exam": {
+            "Blood_Originium_Crystal_Density": {
+                "editType": "QDoubleSpinBox",
+                "order": 3,
+                "translation": "血液源石结晶密度"
+            },
+            "Cell_Originium_Assimilation": {
+                "editType": "QDoubleSpinBox",
+                "order": 1,
+                "translation": "体细胞与源石融合率"
+            },
+            "Combat_Skill": {
+                "editType": "QComboBox",
+                "enum": "PhysicalExam",
+                "order": 8,
+                "translation": "战斗技巧"
+            },
+            "Infection_Status": {
+                "editType": "QCheckBox",
+                "order": 0,
+                "translation": "感染者"
+            },
+            "Is_CRYstalized": {
+                "editType": "QCheckBox",
+                "order": 2,
+                "translation": "体表是否有结晶"
+            },
+            "Mobility": {
+                "editType": "QComboBox",
+                "enum": "PhysicalExam",
+                "order": 5,
+                "translation": "战场机动"
+            },
+            "Originium_Arts_Assimilation": {
+                "editType": "QComboBox",
+                "enum": "PhysicalExam",
+                "order": 9,
+                "translation": "源石技艺适应性"
+            },
+            "Physic_Strength": {
+                "editType": "QComboBox",
+                "enum": "PhysicalExam",
+                "order": 4,
+                "translation": "物理强度"
+            },
+            "Physical_Resilience": {
+                "editType": "QComboBox",
+                "enum": "PhysicalExam",
+                "order": 6,
+                "translation": "生理耐受"
+            },
+            "Tactical_Acumen": {
+                "editType": "QComboBox",
+                "enum": "PhysicalExam",
+                "order": 7,
+                "translation": "战术规划"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "基础健康检查"
+            }
+        },
+        "Operator/File/Story": {
+            "Main": {
+                "editType": "Indirect",
+                "order": 0,
+                "translation": "主要履历档案"
+            },
+            "Operator_Record": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "干员密录"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "履历"
+            }
+        },
+        "Operator/Promotion": {
+            "materials": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "需求材料"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "晋升"
+            },
+            "text": {
+                "editType": "QPlainTextEdit",
+                "order": 1,
+                "translation": "升级说明"
+            },
+            "title": {
+                "editType": "QLineEdit",
+                "order": 0,
+                "translation": "条目标题"
+            }
+        }
+    }
+}

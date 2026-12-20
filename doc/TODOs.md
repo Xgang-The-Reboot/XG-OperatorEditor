@@ -105,7 +105,7 @@
 			- [ ] |*(同时)*← 编写新对象创建函数
 
 	- [ ] UI 打磨 -- 扁平化更新 Part.2
-		- [ ] 撰写协议模板文件，其定位是将 [模板路径/iP](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp) 和 [游戏内枚举量](../include/LogicParts/templates.hpp) 给分离开，方便成一个体系
+		- [x] 撰写协议模板文件，其定位是将 [模板路径/iP](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp) 和 [游戏内枚举量](../include/LogicParts/templates.hpp) 给分离开，方便成一个体系
 		- [ ] 这样的话就要看看 `templateConstPath_ARKNIGHTS` 该怎么改， iP 能解耦，那路径呢？这个如何解耦
 		
 - [ ] 关键工作
@@ -120,6 +120,7 @@
 	- [ ] 加入网络IO（创意工坊说是……这是好主意啊！）
 	↓
 	- [ ] 接入群主的剧情演绎器（**特别红线**：禁止WebEngine，我最讨厌浏览器程序了，己所不欲，当然勿施于人。如果要用 WebEngine 我为什么不学 JavaScript 而非来学 Qt 和 C++ 呢？）
+	剧情演绎器[仓库链接](https://github.com/spinner799/First-Utterance)
 	- [ ] 多语言支持（我预计选择使用 Qt 的 `.qm` 方案，但这是很靠后的事情了）
 	
 # TODO 区域中提到的临时设计
@@ -171,25 +172,25 @@
 		{
 			"Name" :
 			{
-				"traslation" : "真名",
+				"translation" : "真名",
 				"order" : 0,
 				"editType" : "Indirect"
 			},
 			"Code" :
 			{
-				"traslation" : "代号",
+				"translation" : "代号",
 				"order" : 0,
 				"editType" : "Indirect"
 			},
 			"Chinese_Simplified" : 
 			{
-				"traslation" : "中文",
+				"translation" : "中文",
 				"order" : 0,		// Json 可没有 INT_MAX，但是我们要的是顺序一样，写个 0 也能用
 				"editType" : "QLineEdit"
 			},
 			"English" : 
 			{
-				"traslation" : "英文",
+				"translation" : "英文",
 				"order" : 0,
 				"editType" : "QLineEdit"
 			},
@@ -209,13 +210,13 @@
 		{
 			"self" :
 			{
-				"traslation" : "干员总览",
+				"translation" : "干员总览",
 				"order" : 0,
 				"editType" : "Indirect"
 			},
 			"Basic" :
 			{
-				"traslation" : "基本信息",
+				"translation" : "基本信息",
 				"order" : 1,
 				"editType" : "Indirect"
 			},
@@ -259,7 +260,7 @@
 1. 太费劲了，目前一直都是纯手工操作，如果要进行迁移的话一整天时间都要在这写配置文件
 2. jsonTree 和 editArea 几乎相当于重做，因为要抛掉哈希表方法（不是说哈希表没用，这个知识本身还是有用的）并改用 向 Json 取数据
 3. 没有语法自动补全的帮助，在程序开发期间的稳定性要我自己保证，出问题的概率变大了
-4. 之后还要考虑配置编辑器的开发
+4. 之后还要考虑配置编辑器的开发，现在暂时不动
 
 ## 文件的写回
 想的是当用户离开所指的页面时候再写进内存中的对象，当用户使用保存时就会再调用一遍写入并保存，脏标记之后再说。

@@ -68,6 +68,9 @@
 `??` 自己的一些思考和疑问
 
 ## AI 使用披露
-我使用了 AI 来辅助我的开发、文档生成和过程答疑。但是并未让 AI 直接操作我的源代码
+我使用了 AI 来辅助我的开发、文档生成、过程答疑和部分配置文件的迁移。
+- 源代码（`.cpp` / `.hpp` / `.ui`）：由本人编写，AI 不直接修改
+- 文档：`doc/API.md`、`doc/ARCHITECTURE.md` 由 AI 生成
+- 模板配置：`src/Resources/config_AK.json` 由 AI 根据现有硬编码表迁移生成
 
 **使用的模型：** `deepseek V4.1-flash`

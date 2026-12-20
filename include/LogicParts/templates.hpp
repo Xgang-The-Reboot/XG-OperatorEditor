@@ -4,25 +4,13 @@
 #include <QJsonObject>
 #include <QList>
 #include <QString>
-
-/* NOTE
- * 这个文件统一存放“模板相关”的内容。
- *
- * 分成两层：
- *   1. templateSchema：所有模板共用的 UI 描述类型
- *   2. templates_AK：明日方舟模板专用的表、路径生成和数据构造函数
- *
- * 以后新增原神、星穹铁道等模板时，建议新增：
- *   namespace templates_GNSN { ... }
- *   namespace templates_HKSR { ... }
- * 而不是把新模板继续塞进 templates_AK。
- */
+#include "jsonUtils/jsonio.hpp"
 
 // ============================================================================
 // 通用模板 UI 描述
 // ============================================================================
 
-namespace templateSchema {                                  // BEGIN
+namespace generalSchema                                    {                                  // BEGIN
 
 // 这里的编辑方式用来指示“这个字段应该用哪种控件”。
 // Auto 表示根据 QJsonValue 的类型自动推断。
@@ -47,65 +35,21 @@ struct itemProperty {
     QString title = QStringLiteral("__未定义__");              // 要替换显示的 title
     int order = -1;                                      // 在表上的顺序
     editType useType = editType::Auto;                   // 使用的编辑控件
+    JsonIO::JsonPath enumLocation = {};                     // 所使用的枚举表位置，默认为根路径用于合法性检查（根必定是对象，只需要检查一下是不是数组就行了）
 };
 
-}                                                           // namespace templateSchema END
+// 写一个从字符串转成 C++ 枚举量的函数
+editType editType_cast(const QString& eT_String);
 
-// ============================================================================
-// 明日方舟模板
-// ============================================================================
+// 再写一个将配置对象转化成 iP 的函数，但是必须用迭代器，因为需要用到键。而且我要用到这个函数通常是因为我要进行遍历
+const itemProperty iP_cast(
+	const QJsonObject::const_iterator& fromConfig, 
+	JsonIO::Responses* responseCode = nullptr
+  );
 
-namespace templates_AK {
-// 干员星级表------------------------------------BEGIN
-namespace star {
+}                                                           // namespace generalSchema END
 
-enum Code {
-    UNDEFINED = 0,
-    machine = 1,
-    reday = 2,
-    formal = 3,
-    elite = 4,
-    experienced = 5,
-    eliteExp = 6,
-};
-
-inline const QList<QString> CodeList {
-    QStringLiteral("未定义"),
-    QStringLiteral("支援机械"),
-    QStringLiteral("预备干员"),
-    QStringLiteral("正式干员"),
-    QStringLiteral("精英干员"),
-    QStringLiteral("资深干员"),
-    QStringLiteral("高级资深干员")
-};
-
-}                                                           // namespace level END
-
-// 体检评级表-------------------------------------BEGIN
-namespace PhysicalExam {
-
-// 不要忘记，enum 不需要加 const 限定，因为 enum 本身就是对常量常数的一种有意义表示，在之前只能搞“全局枚举量”
-enum ExamGrade {
-    lacking = 0,
-    bad = 1,
-    normal = 2,
-    std = 3,
-    exellent = 4,
-    elite = 5,
-};
-
-inline const QList<QString> GradeList {
-    QStringLiteral("缺陷"),
-    QStringLiteral("较差"),
-    QStringLiteral("普通"),
-    QStringLiteral("标准"),
-    QStringLiteral("优良"),
-    QStringLiteral("卓越")
-};
-
-}                                                           // namespace PhysicalExam END
-
-
+namespace templates_AK{                                     // templates_AK BEGIN
 // 创建一个通用模板对象，该模板适用于干员 
 //	 主要履历/密录/语音/基建技能/技能/逸闻/潜能提升描述/天赋文本 档案
 QJsonObject createGeneralObj();
@@ -116,7 +60,6 @@ QJsonObject createPromotionNeedObj();
 
 // 创建一个适用于 干员模组编辑器 的模板对象，注意 Module 是不带 s 的 单数形式
 QJsonObject createOperatorModuleObj();
-
-} // namespace templates_AK
+}                                                           // templates_AK END
 
 #endif // TEMPLATES_H

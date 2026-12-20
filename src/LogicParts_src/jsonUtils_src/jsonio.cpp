@@ -26,8 +26,6 @@ void printJsonPath(const JsonPath& path){
 }
 
 
-// 这些函数不暴露在外，因为太麻烦了，这一块之下暴露了更好用还更方便的函数
-// 这个拿来查是不是合法文件
 bool isXG_EditorFile(QJsonObject rootObj)
 {
 	if(rootObj.value(".declaration").toObject()
@@ -559,13 +557,18 @@ JsonIO::Docs::dataSet JsonIO::Docs::replace ( const QJsonValue& whatValue, const
 	return result;
 }
 
-void JsonIO::Docs::setRoot ( const QString& filePath )
+void JsonIO::Docs::setRoot(const QString& filePath, Responses* responseCode)
 {
-	Responses responseCode;
-	auto bufferObj = load(filePath, &responseCode).toObject();
-	if(responseCode != Responses::OK){
+	Responses localCode = Responses::Undefined;
+	auto bufferObj = load(filePath, &localCode).toObject();
+	if (responseCode){
+		*responseCode = localCode;
+	}
+	if (localCode != Responses::OK){
+		isOK = false;
 		return ;
 	}
+	isOK = true;
 	rootObj = bufferObj;
 }
 

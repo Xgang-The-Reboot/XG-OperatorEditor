@@ -61,7 +61,7 @@ public:
 using JsonPath = QList<PathNode>;                            // 让 JsonPath 成为一个类型别名，
 using  JsonPathSheet = QList<JsonPath>;                     // 这个是存储路径的表
 
-// 这个函数只实现了节点的哈希，还不能实现路径的哈希
+// 这个函数只实现了节点的哈希, 路径的哈希已经有实现
 inline size_t qHash(const PathNode& node, size_t seed = 0) noexcept
 {
 	seed = ::qHash(static_cast<int>(node.type), seed);
@@ -102,9 +102,6 @@ QJsonValue removeAt(
   );
 
 
-// 这和 PathNode 有什么区别吗？
-// 有，那就是允许隐式转化。
-// 看来隐式转化在使用合理的情况下可以简化函数的使用
 struct KeyOrIndex{
 	PathType type = PathType::key;
 	QString key = ""; 
@@ -168,7 +165,7 @@ bool isVisible(const QString& key) ;
  * add ----------------------------
  * 给定 键 要加入的值 一个容器路径 ，对 rootObj 插入你要加入的值
  * 给定的键在目标容器为数组时会被忽略
- * NOTICE 注意：该函数 直接操作根对象并返回一个存有状态码和保存有的 dataset
+ * NOTICE 注意：该函数 直接操作根对象并返回一个存有状态码和最终结果的 dataset
  * NOTICE 对于本函数，你应该主要检查 dataSet 中的 responseCode
  * 如果失败，不会对根对象进行修改
  * 
@@ -203,7 +200,8 @@ public:
 	
 public:
 	explicit Docs(const QString& filePath);
-	void setRoot(const QString& filePath);                     // 这个函数的作用和构造函数一样，只不过是能随时用的
+ // 这个函数的作用和构造函数一样，只不过是能随时用的
+	void setRoot(const QString& filePath, Responses* responseCode = nullptr);
 	inline QJsonObject rootObject() const                      // 我甚至都不知道我这个 inline 是怎么想起来要加的，但总之不是坏事
 	{
 		return rootObj;
