@@ -106,7 +106,8 @@
 
 	- [ ] UI 打磨 -- 扁平化更新 Part.2
 		- [x] 撰写协议模板文件，其定位是将 [模板路径/iP](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp) 和 [游戏内枚举量](../include/LogicParts/templates.hpp) 给分离开，方便成一个体系
-		- [ ] 这样的话就要看看 `templateConstPath_ARKNIGHTS` 该怎么改， iP 能解耦，那路径呢？这个如何解耦
+		- [x] 这样的话就要看看 `templateConstPath_ARKNIGHTS` 该怎么改， iP 能解耦，那路径呢？这个如何解耦
+		(请见 [这个文件](../src/Resources/config_ARKNIGHTS.json))
 		
 - [ ] 关键工作
 	- [ ] 自测一遍，将自己的自设写进去

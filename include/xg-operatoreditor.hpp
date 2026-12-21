@@ -38,8 +38,9 @@ private:
 	void checkDocLoad(const JsonIO::Docs& doc) const;
 	
 	// 目前先用方舟模板测试
-	JsonIO::Docs configDoc = JsonIO::Docs(templates_AK::path::CONFIG_AK); 
+    // 先加载源文件，再加载配置
     JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);
+	JsonIO::Docs configDoc = JsonIO::Docs(templates_AK::path::CONFIG_AK); 
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;

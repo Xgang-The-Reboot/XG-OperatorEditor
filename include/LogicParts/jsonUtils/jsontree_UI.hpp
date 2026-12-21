@@ -27,14 +27,19 @@ namespace UITree{                                               // Ui BEGIN
 	
 	void makeModel(
 		QStandardItem* parentItem
-		, QJsonValue rootValue
-		, const JsonIO::JsonPath& parentPath                   // 初始父路径就是空的根
+		, QJsonValue rootValue                                    // 文档
+		, const JsonIO::Docs& config
+		, const JsonIO::JsonPath& parentPath                 // 初始父路径就是空的根
 		, const QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet>& relativeHashTable
 	  );
 
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
 	
-	const QHash<QString, generalSchema::itemProperty>& dictFor(const JsonIO::JsonPath& path);
+	const QHash<QString, generalSchema::itemProperty> dictFor(
+		const JsonIO::JsonPath& pathOfFile,
+		const JsonIO::Docs& usingConfig,
+		JsonIO::Responses* responseCode = nullptr
+	);
 	
 	QString translate(
 		const QString& src_text

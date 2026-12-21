@@ -42,6 +42,7 @@ struct itemProperty {
 editType editType_cast(const QString& eT_String);
 
 // 再写一个将配置对象转化成 iP 的函数，但是必须用迭代器，因为需要用到键。而且我要用到这个函数通常是因为我要进行遍历
+// 最后转化出来的是一个常量，因为其本质是对文件的映射
 const itemProperty iP_cast(
 	const QJsonObject::const_iterator& fromConfig, 
 	JsonIO::Responses* responseCode = nullptr

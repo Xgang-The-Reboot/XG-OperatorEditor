@@ -150,7 +150,11 @@ namespace{                                                  // Anoymous BEGIN
 namespace EditAreaUI{                                       // EditAreaUI BEGIN
 
 
-	void render(JsonIO::JsonPath containerPath, const JsonIO::Docs& doc, QWidget* formHost)
+	void render(
+	 JsonIO::JsonPath containerPath
+   , const JsonIO::Docs& doc
+   , const JsonIO::Docs& config
+   , QWidget* formHost)
 	{
 		
 		QFormLayout* form = qobject_cast<QFormLayout*>(formHost->layout());
@@ -170,7 +174,9 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 			form->removeRow(form->rowCount()-1);                     // 连续删一个直到没有
 		}
 		
-		const auto& refDict = UITree::dictFor(containerPath);
+		const auto& refDict = UITree::dictFor(                 // v2 函数能正常运行，准备转正
+			containerPath, config
+		  );
 		
 		const JsonIO::Docs::dataSet requestResult = doc.get(containerPath);
 		if (requestResult.responseCode != JsonIO::Responses::OK){

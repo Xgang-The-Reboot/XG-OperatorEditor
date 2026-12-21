@@ -19,7 +19,6 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
    , this
    , &XG_OperatorEditor::rederProxy
   );
-	
 }
 
 XG_OperatorEditor::~XG_OperatorEditor() = default;
@@ -32,6 +31,7 @@ void XG_OperatorEditor::init_Model()
 	UITree::makeModel(
 	 editor_Model->invisibleRootItem()
    , testDoc.rootObject()
+   , configDoc
    , {}
    , Hash_Of_ChildPaths
    );
@@ -62,6 +62,7 @@ void XG_OperatorEditor::rederProxy(const QModelIndex& item)
 	EditAreaUI::render(
 	 item.data(UITree::PathRole).value<JsonIO::JsonPath>()
 	, testDoc
+	, configDoc
 	, editor_UI->mainEditorView->widget()                      // scroolArea 本身不是控件，里面有一个控件结构
    );
 }

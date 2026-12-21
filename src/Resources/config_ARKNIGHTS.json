@@ -60,48 +60,6 @@
                 "translation": "标题"
             }
         },
-        "LINGUIST": {
-            "Chinese_Simplified": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "中文"
-            },
-            "Code": {
-                "editType": "Indirect",
-                "order": 2,
-                "translation": "代号"
-            },
-            "English": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "英文"
-            },
-            "Japanese": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "日文"
-            },
-            "Korean": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "韩文"
-            },
-            "Name": {
-                "editType": "Indirect",
-                "order": 1,
-                "translation": "真名"
-            },
-            "Russian": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "俄文"
-            },
-            "Traditional_Chinese": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "繁体中文"
-            }
-        },
         "Operator": {
             "Base_Skills": {
                 "editType": "Indirect",
@@ -177,7 +135,41 @@
             }
         },
         "Operator/Basic/Code": {
-            "ref": "LINGUIST"
+            "Chinese_Simplified": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "中文"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "代号"
+            },
+            "English": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "英文"
+            },
+            "Japanese": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "日文"
+            },
+            "Korean": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "韩文"
+            },
+            "Russian": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "俄文"
+            },
+            "Traditional_Chinese": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "繁体中文"
+            }
         },
         "Operator/Basic/Date_of_Birth": {
             "Day": {
@@ -202,7 +194,41 @@
             }
         },
         "Operator/Basic/Name": {
-            "ref": "LINGUIST"
+            "Chinese_Simplified": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "中文"
+            },
+            "English": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "英文"
+            },
+            "Japanese": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "日文"
+            },
+            "Korean": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "韩文"
+            },
+            ".self": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "真名"
+            },
+            "Russian": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "俄文"
+            },
+            "Traditional_Chinese": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "繁体中文"
+            }
         },
         "Operator/Basic/Scalars": {
             "Belong_To": {

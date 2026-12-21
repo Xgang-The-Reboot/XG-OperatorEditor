@@ -20,7 +20,7 @@ namespace templates_AK{                                          // BEGIN
 namespace path{                                             // BEGIN
 // NOTICE 已迁移到 QRC 系统！
 inline const QString EXAMPLE_FILE = ":/template_AK/Resources/ExampleOperator.json";
-inline const QString CONFIG_AK = ":/template_AK/Resources/config_AK.json";
+inline const QString CONFIG_AK = ":/template_AK/Resources/config_ARKNIGHTS.json";
 
 /* NOTICE
  * 第一版文件中每个对象都会有 .meta 信息，导致了文件的臃肿，第二版文件是一次“扁平化更新”（请参照 Minecraft 1.13 更新）
