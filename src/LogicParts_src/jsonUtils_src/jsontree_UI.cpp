@@ -4,26 +4,6 @@
 #include <climits>
 
 namespace{                                                  // Anoymous BEGIN
-// QHash<QString, generalSchema::itemProperty> get_iP_Hash_For(const QList<generalSchema::itemProperty>& listOf_iP){
-// 	QHash<QString, generalSchema::itemProperty> resultHashTable;
-// 	resultHashTable.reserve(listOf_iP.size());                 // 预留十个位置
-// 	for (const auto& iP : listOf_iP){
-// 	 resultHashTable[iP.key] = iP;
-// 	}
-// 	return resultHashTable;
-// }
-// 
-// bool isUnder(const JsonIO::JsonPath& comparedPath, const JsonIO::JsonPath& prefixPath){
-// 	if (comparedPath.size() < prefixPath.size()){
-// 		return false;
-// 	}
-// 	
-// 	// 和给出的前缀比较一下，看看能不能对上，这就够了，isUnder 的语义工作已经结束了，接下来就看开发者怎么办了
-// 	if (!(comparedPath.mid(0, prefixPath.size()) == prefixPath)){
-// 		return false;
-// 	}
-// 	return true;
-// }
 
 QString titleOf ( const QJsonValue& rootValue,const JsonIO::Docs& config , const JsonIO::JsonPath& path )
 {
@@ -154,9 +134,11 @@ const QHash<QString, generalSchema::itemProperty> dictFor(
 	// 特殊问题特殊解决，就这么办
 	else{
 		QStringList pathNodesOfConfig;
-		for (const auto& node : pathOfFile){
-			
-			// 这里原先有一个遇到身体为数组下标的就直接断言的代码，然后成功坑了自己，精英化材料编辑区中就是有身子为数组下标的节段
+		for (const auto& node : pathOfFile)
+		{
+			if (node.type == PathType::index){
+				continue;
+			}
 			
 			pathNodesOfConfig.append(node.key);
 		}
