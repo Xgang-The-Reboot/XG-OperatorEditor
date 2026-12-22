@@ -6,7 +6,7 @@
         "Schema_Version": 2
     },
     "anchors": {
-        "operatorName": [
+        ".charaName": [
             "Operator",
             "Basic",
             "Name",

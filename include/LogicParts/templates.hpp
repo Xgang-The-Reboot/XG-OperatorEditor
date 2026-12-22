@@ -2,6 +2,7 @@
 #define TEMPLATES_H
 
 #include <QJsonObject>
+#include <QJsonArray>
 #include <QList>
 #include <QString>
 #include "jsonUtils/jsonio.hpp"
@@ -48,6 +49,8 @@ const itemProperty iP_cast(
 	JsonIO::Responses* responseCode = nullptr
   );
 
+// 要求参数就必须是数组，从源头杜绝传错参数问题
+const JsonIO::JsonPath path_cast(const QJsonArray anchor, JsonIO::Responses* responseCode = nullptr);
 }                                                           // namespace generalSchema END
 
 namespace templates_AK{                                     // templates_AK BEGIN

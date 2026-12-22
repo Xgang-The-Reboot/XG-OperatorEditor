@@ -5,8 +5,11 @@
 
 namespace{                                                  // Anoymous BEGIN
 
-QString titleOf ( const QJsonValue& rootValue,const JsonIO::Docs& config , const JsonIO::JsonPath& path )
-{
+QString titleOf ( 
+	const QJsonValue& rootValue,
+	const JsonIO::Docs& config ,
+	const JsonIO::JsonPath& path
+  ){
 	QString result;
 	const JsonIO::PathNode& lastNode = path.last();
 	
@@ -45,16 +48,15 @@ void makeModel(
 	QJsonValue rootValue,
 	const JsonIO::Docs& config,
 	const JsonIO::JsonPath& parentPath,
-	const QHash< JsonIO::JsonPath,
-	JsonIO::JsonPathSheet >& relativeHashTable)
+	const QHash< JsonIO::JsonPath,JsonIO::JsonPathSheet >& relativeHashTable)
 {
 	const auto& it = relativeHashTable.constFind(parentPath);  // 寻找孩子
 	
 	if (it != relativeHashTable.constEnd()){                   // 如果能找到就正常继续
-		auto childPath_s = it.value();                     
+		auto childPath_s = it.value();
 		
-		// 扁平化更新 Pt.2 NOTICE 更新标记 ----------------------------------------------------- BEGIN
 		const auto& refDict = dictFor(parentPath, config);
+		
 		auto orderOf = [&refDict](const JsonIO::JsonPath& path){
 			if (const auto& v = path.last();v.type != JsonIO::PathType::key){
 				return v.index;
@@ -68,7 +70,6 @@ void makeModel(
 				return orderOf(pA) < orderOf(pB);
 			}
 	);
-		// 更新标记 ---------------------------------------------------------------------------- END
 		
 		for (const auto& childPath : childPath_s){
 			QString itemTitle = titleOf(rootValue,config, childPath);
@@ -82,7 +83,6 @@ void makeModel(
 	}
 }
 
-// 扁平化更新 Pt.2 NOTICE >> 不动 << 此函数
 QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 	const JsonIO::JsonPathSheet& pathSheet,                    // 通过 goJson 函数拿到的路径表是一个全量路径表
 	const QJsonValue& rootValue
@@ -90,7 +90,7 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 {
 	QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> resultHashTable;
 	resultHashTable.reserve(pathSheet.size());
-	
+
 	for (const auto& path : pathSheet){
 		if (path.isEmpty()){
 			continue;
@@ -125,14 +125,7 @@ const QHash<QString, generalSchema::itemProperty> dictFor(
 	// 数组元素分支和空路径，使用默认通用表
 	if ( pathOfFile.isEmpty() || pathOfFile.last().type == PathType::index){
 		return generalResult;
-	}
-
-	// 对象分支就麻烦了，但是大肥鱼察觉到目前所有的数组节点都是尾巴，
-	// ~~也就是说所有的需要用到特定 iP 的路径都是纯对象路径~~ 不是，有一个反例，就是精英化材料，对象里套数组里套对象
-	// 在这个前提下，就可以规定一个特殊间隔符用于路径拼接
-	// 并且这个访问是单向的，档案文件需要访问配置文件，但是没有必要从配置文件反推档案文件，即使从技术上可以实现
-	// 特殊问题特殊解决，就这么办
-	else{
+	}else{
 		QStringList pathNodesOfConfig;
 		for (const auto& node : pathOfFile)
 		{

@@ -80,13 +80,16 @@
 			- 目前有两个选择，一个是状态码机制，另一个是布尔返回值机制，我现在是两个都有，目前正在侧重于状态码机制
 			*已经确定是状态码机制，我后面写其他项目代码代码可能会延续这个风格*
 			关键在于怎么守好自己的规矩，这就是写代码的时候需要考虑的事情，本质上这也是个长期工作
+			卧槽，我迟早得把这个状态码从可选改成必须项，然后统统返回 `dataSet` ，现在石山堆起来不好改了，但是好在核心的 `Docs` 类已经实现状态码必选化
 			
 	- [ ] UI 打磨 -- 扁平化更新 Part.2 及以后
 		- [x] 撰写协议模板文件，其定位是将 [模板路径/iP](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp) 和 [游戏内枚举量](../include/LogicParts/templates.hpp) 给分离开，方便成一个体系
 		- [x] 这样的话就要看看 `templateConstPath_ARKNIGHTS` 该怎么改， iP 能解耦，那路径呢？这个如何解耦
 		(请见 [这个文件](../src/Resources/config_ARKNIGHTS.json)) 里面的 anchors 方案
-		- [ ] 解析 anchors
-		- [ ] 解析 QComoboBox 对应的引用（由 iP 中可选的 `enumLocation` 决定）
+		- [x] 解析 anchors ，模型建造函数还有硬编码获取角色名称的部分，得改掉
+			- [x] 配置文件写的有问题，虽然是解耦了，但是依然依赖明日方舟术语
+		- [ ] 让内部的标量也能参与排序，目前只有容器能参与排序 *特别提醒，不要看 jsontree ，那本来就不是给标量排序的*
+		- [ ] 解析 QComboBox 对应的引用（由 iP 中可选的 `enumLocation` 决定）
 		
 - [ ] 关键工作
 	- [ ] 自测一遍，将自己的自设写进去

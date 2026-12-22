@@ -147,6 +147,7 @@ namespace{                                                  // Anoymous BEGIN
 }
 
 }                                                           // Anoymous END
+
 namespace EditAreaUI{                                       // EditAreaUI BEGIN
 
 
@@ -171,25 +172,29 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 		}
 		
 		while (form->rowCount()>0){
-			form->removeRow(form->rowCount()-1);                     // 连续删一个直到没有
+			form->removeRow(form->rowCount()-1);                     // 连续删一个直到没有，Qt 没给 QFormLayout 做一键清空功能
 		}
 		
-		const auto& refDict = UITree::dictFor(                 // v2 函数能正常运行，准备转正
+		const auto& refDict = UITree::dictFor(
 			containerPath, config
 		  );
 		
 		const JsonIO::Docs::dataSet requestResult = doc.get(containerPath);
+		
 		if (requestResult.responseCode != JsonIO::Responses::OK){
 			QLabel* errMessage = new QLabel(formHost);
 			errMessage->setAlignment(Qt::Alignment(Qt::AlignHCenter));
-			errMessage->setText(QStringLiteral("容器加载失败，错误码：%1").arg(int(requestResult.responseCode)));
+			errMessage->setText(QStringLiteral("容器加载失败，错误码：%1")
+								.arg(int(requestResult.responseCode)));             // 我 IDE 遇见中文的时候语法高亮和自动补全会直接失效，所以换行
 			form->addRow(errMessage);
 			return;
 		}
 		
+		// BUG 看来是在这里写排序		BEGIN
 		const QJsonValue targetValue = requestResult.value;
 		if (targetValue.isObject()){
 			const auto& tempObject = targetValue.toObject();
+		//-------------------------- END
 			for (auto it = tempObject.constBegin();it != tempObject.constEnd();it++){
 				if (!JsonIO::isVisible(it.key())){
 					continue;

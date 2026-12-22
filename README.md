@@ -6,8 +6,7 @@
 
 ## 项目概况
 本项目是主要是做一个 以 Qt 为框架的 Json 编辑器（明日方舟干员档案特化……不一定哦，但是我喜欢玩粥，所以就从方舟开始）
-目前正在进行 **扁平化更新 Part.2 -- 协议独立**
-> 对应分支为 "FlattingUpgrade-Pt.2"
+已经完成扁平化更新，现在已经有实现自定义配置和文档模板的基础，但是还很粗糙
 
 ## 版权声明
 本工程中的所有代码按照规划均按照 GPLv3 进行开源分发（目前没有完全决定）。
@@ -42,12 +41,12 @@
 |   |   |   |- json*.hpp	 (所有半通用json处理逻辑)
 |   |   |   |- templateConstPath_*.hpp 	(模板文件的对应路径和目录译名速查表，* 代表模板游戏名称，当前只有 ARKNIGHTS/明日方舟 )(即将废弃)
 |   |   |- editArea_UI.hpp 	(对编辑区进行处理)
-|   |   |- templates.hpp 	(各类模板对应的元素和常量值速查表)
+|   |   |- templates.hpp 	(涉及到模板的部分都放在这里)
 |   |- xg-operatoreditor.hpp 	(项目主类)
 |
 |[[src]]/	(项目源码文件)
 |   |LogicParts_src/* 	(该目录所有文件均是对头文件的实现)
-|   |Resources/*	(该项目的所有外部资源，比如示例文件/Logo 等资产)
+|   |Resources/*	(该项目的所有外部资源，比如示例文件/模板配置/Logo 等资产)
 |   |- buildInResources.qrc		(资源管理文件)
 |   |- CMakeLists.txt
 |   |- mian.cpp 	(主函数)
@@ -71,6 +70,6 @@
 我使用了 AI 来辅助我的开发、文档生成、过程答疑和部分配置文件的迁移。
 - 源代码（`.cpp` / `.hpp` / `.ui`）：由本人编写，AI 不直接修改
 - 文档：`doc/API.md`、`doc/ARCHITECTURE.md` 由 AI 生成
-- 模板配置：`src/Resources/config_AK.json` 由 AI 根据现有硬编码表迁移生成
+- 模板配置：`src/Resources/config_ARKNIGHTS.json` 由 AI 根据现有硬编码表迁移生成
 
 **使用的模型：** `deepseek V4.1-flash`

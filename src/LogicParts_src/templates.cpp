@@ -55,6 +55,37 @@ const generalSchema::itemProperty generalSchema::iP_cast(
 	return result;
 }
 
+const JsonIO::JsonPath generalSchema::path_cast(const QJsonArray anchor, JsonIO::Responses* responseCode)
+{
+	JsonIO::JsonPath result;
+	
+	if (!anchor.isEmpty()){
+		for (const auto& node : anchor){
+			if (node.isString()){
+				result.append(JsonIO::PathNode::fromKey(node.toString()));
+			}else if (node.isDouble()){
+				result.append(JsonIO::PathNode::fromIndex(node.toInt()));
+			}else{
+		// 出现其他内容可以断定是锚点写错了，报错并清空已搭建的路径
+				if (responseCode){
+					*responseCode = JsonIO::Responses::BadRequest;
+				}
+				result.clear();
+				return result;
+			}
+		}
+	}else{
+		if (responseCode){
+			*responseCode = JsonIO::Responses::BadRequest;
+		}
+		return result;
+	}
+	if (responseCode){
+		*responseCode = JsonIO::Responses::OK;
+	}
+	return result;
+}
+
 
 QJsonObject templates_AK::createGeneralObj(){
 	

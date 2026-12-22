@@ -36,14 +36,12 @@ void XG_OperatorEditor::init_Model()
    , Hash_Of_ChildPaths
    );
 
-   // 找名字，如果名字是空，兜底为未命名
-	const auto& operatorNameLocation = JsonIO::subPath( JsonIO::subPath(templates_AK::path::archiveBasic, QStringLiteral("Name")), QStringLiteral("Chinese_Simplified"));
-	QString operatorName = testDoc.get(operatorNameLocation).value.toString();
-	if (operatorName.isEmpty()){
-		operatorName = QStringLiteral("佚名干员");
-	}
+   // 好长的调用链
+	QString operatorName = testDoc.get(
+				generalSchema::path_cast(configDoc.get({JsonIO::PathNode::fromKey("anchors"), JsonIO::PathNode::fromKey(".charaName")}).value.toArray())
+				).value.toString();
 	editor_Model->setHorizontalHeaderLabels({operatorName});
-	
+   
 	editor_UI->operatorArchiveIndex->setModel(editor_Model);
 }
 
@@ -56,6 +54,7 @@ void XG_OperatorEditor::init_EditorProperty()
 // 开一个代理函数，因为直接把 EditAreaUI 的 render 函数带过来根本没法用，这个代理函数用于适配 connect
 void XG_OperatorEditor::rederProxy(const QModelIndex& item)
 {
+	// 大肥鱼指出在重建模型的时候会发出一个非法的条目，用这个来接受暗号防止把程序弄崩溃
 	if (!item.isValid()){
 		return ;
 	}
