@@ -107,6 +107,18 @@
                 "translation": "干员总览"
             }
         },
+        "Operator/Stronghold_Protocol" : {
+            ".self" : {
+                "editType" : "Indirect",
+                "order" : 2147483647,
+                "translation" : "卫戍协议"
+            },
+            "Alliances" : {
+                "editType" : "Indirect",
+                "order" : 0,
+                "translation" : "盟约归属及其效果"
+            }
+        },
         "Operator/Basic": {
             "Code": {
                 "editType": "Indirect",

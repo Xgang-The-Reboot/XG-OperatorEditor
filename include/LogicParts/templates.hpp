@@ -49,7 +49,7 @@ const itemProperty iP_cast(
 	JsonIO::Responses* responseCode = nullptr
   );
 
-// 要求参数就必须是数组，从源头杜绝传错参数问题
+// 要求参数就必须是数组，从源头杜绝传错参数问题（依赖编译器检查）
 const JsonIO::JsonPath path_cast(const QJsonArray anchor, JsonIO::Responses* responseCode = nullptr);
 }                                                           // namespace generalSchema END
 

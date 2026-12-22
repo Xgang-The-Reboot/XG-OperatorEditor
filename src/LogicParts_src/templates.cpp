@@ -64,6 +64,14 @@ const JsonIO::JsonPath generalSchema::path_cast(const QJsonArray anchor, JsonIO:
 			if (node.isString()){
 				result.append(JsonIO::PathNode::fromKey(node.toString()));
 			}else if (node.isDouble()){
+				int idx = node.toInt();
+				if (idx < 0){
+					if (responseCode){
+						*responseCode = JsonIO::Responses::BadRequest;
+					}
+					result.clear();
+					return result;
+				}
 				result.append(JsonIO::PathNode::fromIndex(node.toInt()));
 			}else{
 		// 出现其他内容可以断定是锚点写错了，报错并清空已搭建的路径

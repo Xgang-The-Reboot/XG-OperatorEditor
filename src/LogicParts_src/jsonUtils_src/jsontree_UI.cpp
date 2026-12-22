@@ -66,7 +66,7 @@ void makeModel(
 		};
 		
 		std::stable_sort(childPath_s.begin(), childPath_s.end()
-			, [&orderOf](const JsonIO::JsonPath& pA, const JsonIO::JsonPath pB){
+			, [&orderOf](const JsonIO::JsonPath& pA, const JsonIO::JsonPath& pB){
 				return orderOf(pA) < orderOf(pB);
 			}
 	);
