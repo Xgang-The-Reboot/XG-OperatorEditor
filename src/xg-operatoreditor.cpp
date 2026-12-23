@@ -10,6 +10,7 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
     , editor_UI(new Ui::XG_OperatorEditor)
 {
     editor_UI->setupUi(this);
+    this->setWindowTitle(appName);
     checkDocLoad(testDoc);
     init_Model();
     init_EditorProperty();
@@ -23,10 +24,25 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 
 XG_OperatorEditor::~XG_OperatorEditor() = default;
 
+void XG_OperatorEditor::reset_Model()
+{
+	testDoc.refresh();
+	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullpathSheet(), testDoc.rootObject());
+
+	UITree::makeModel(
+	 editor_Model->invisibleRootItem()
+   , testDoc.rootObject()
+   , configDoc
+   , {}
+   , Hash_Of_ChildPaths
+   );
+}
+
+
 void XG_OperatorEditor::init_Model()
 {
-	
-	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(JsonIO::refreshRawData(testDoc.rootObject()), testDoc.rootObject());
+	testDoc.refresh();
+	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullpathSheet(), testDoc.rootObject());
 	
 	UITree::makeModel(
 	 editor_Model->invisibleRootItem()
@@ -36,14 +52,10 @@ void XG_OperatorEditor::init_Model()
    , Hash_Of_ChildPaths
    );
 
-   // 好长的调用链
-	QString operatorName = testDoc.get(
-				generalSchema::path_cast(configDoc.get({JsonIO::PathNode::fromKey("anchors"), JsonIO::PathNode::fromKey(".charaName")}).value.toArray())
-				).value.toString();
-	editor_Model->setHorizontalHeaderLabels({operatorName});
-   
 	editor_UI->operatorArchiveIndex->setModel(editor_Model);
 }
+
+
 
 // 显式地设置一下视图属性
 void XG_OperatorEditor::init_EditorProperty()
@@ -54,6 +66,7 @@ void XG_OperatorEditor::init_EditorProperty()
 	editor_UI->operatorArchiveIndex->setExpandsOnDoubleClick(true);
 	editor_UI->operatorArchiveIndex->setDragEnabled(true);     // 注意：该属性只能启用条目拖动，具体行为应该编程实现
 	editor_UI->operatorArchiveIndex->setAutoExpandDelay(1000);
+	editor_UI->operatorArchiveIndex->setHeaderHidden(true);    // 现在舒服了，原来的获取表头代码先不动，万一我反悔了呢？
 }
 
 // 开一个代理函数，因为直接把 EditAreaUI 的 render 函数带过来根本没法用，这个代理函数用于适配 connect

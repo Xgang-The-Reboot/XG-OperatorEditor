@@ -525,6 +525,14 @@ JsonIO::Docs::Docs(const QString& filePath){
 	}
 }
 
+JsonIO::Responses JsonIO::Docs::refresh()
+{
+	 JsonIO::Responses responseCode;
+	 pathSheet = refreshRawData(rootObj, &responseCode);
+	 return responseCode;
+}
+
+
 JsonIO::Docs::dataSet JsonIO::Docs::add (const QString& whatName, const QJsonValue& whatValue, const JsonPath& toWhere )
 {
 	dataSet results;

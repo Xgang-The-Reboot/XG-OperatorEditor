@@ -3,6 +3,7 @@
 
 #include <QMainWindow>
 #include <QStandardItemModel>
+#include <QString>
 #include <QModelIndex>
 #include <QHash>
 #include <memory>
@@ -32,6 +33,7 @@ public:
     ~XG_OperatorEditor() override;
     
 private:
+	void reset_Model();
 	void init_Model();
 	void init_EditorProperty();
 	void rederProxy(const QModelIndex& item);
@@ -44,6 +46,7 @@ private:
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
+    const QString appName = "XG 干员档案编辑器";
 };
 
 #endif // XG_OPERATOREDITOR_H
