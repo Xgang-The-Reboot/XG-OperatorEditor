@@ -583,6 +583,61 @@ bool JsonIO::Docs::saveTo ( const QString& filePath ) const
 }
 
 
+// NOTICE 该函数目前是实验性的，目前已经完成了理论验证
+// 逻辑很粗暴，就是进行路径拼接，但是这种简单的办法比任何正则匹配都好用
+// 因为我的要求是：必须在成选装文件夹内的 config 目录下，并且完全匹配，一个字都不能差
+// 路径拼接+相等比较完全符合我的要求
+// 
+// 双检查逻辑原理论证成功
+JsonIO::Docs JsonIO::findConfig(Docs src_Document, Responses* responseCode)
+{
+	Docs result;
+	const QString configPrefix = "config_";
+	const QString configSuffix = ".json";
+	QString type;
+	QString configFilePath;
+	
+	Docs::dataSet requestResult = src_Document.get({PathNode::fromKey(".declaration"), PathNode::fromKey("Template_Type")});
+	
+	if (requestResult.responseCode == Responses::OK){
+		type = requestResult.value.toString();
+		 configFilePath = configPrefix + type + configSuffix;
+		 if (responseCode){
+			*responseCode = Responses::OK;
+		}
+	}else{
+		if (responseCode){
+			*responseCode = requestResult.responseCode;
+		}
+		qDebug() << "在给定的文档中找不到可识别的模板类型，无法寻找到对应的模板配置";
+		return result;
+	}
+	
+	result.setRoot(QStringLiteral(":template_AK/Resources/config/") + configFilePath);
+	requestResult = result.get( {PathNode::fromKey(".declaration"), PathNode::fromKey("Type_Match")} );
+	
+	// 现在已经打开配置文档了，接下来检查元数据是否匹配
+	if (requestResult.responseCode == Responses::OK){
+		if (requestResult.value.toString() == type){
+			if (responseCode){
+				*responseCode = Responses::OK;
+			}
+		}else{
+			if (responseCode){
+				*responseCode = requestResult.responseCode;
+			}
+			return Docs();                                           // 否则返回默认构造
+		}
+	}else{
+		if (responseCode){
+			*responseCode = requestResult.responseCode;
+		}
+		return Docs();
+	}
+	
+	return result;
+}
+
 
 
 

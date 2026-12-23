@@ -690,7 +690,9 @@ inline qHash(const PathNode& key, size_t seed=0) noexcept
 
 在本项目中我多次用到了这三者，同时也花了三个小时踩了个大坑，该部分内容涉及数据结构，所以我相当于提前预习了
 目前你还没想好怎么组织语言，这里插几个锚点告诉自己那些代码部分适合作为笔记材料
-编辑区标量控件排序 [editArea_UI.cpp : 222~242](src/LogicParts_src/editArea_UI.cpp)
+
+编辑区标量控件排序 [editArea_UI.cpp : 222 ~ 242](src/LogicParts_src/editArea_UI.cpp)
+
 TreeView 树视图容器排序 [jsontree_UI.cpp](src/LogicParts_src/jsonUtils_src/jsontree_UI.cpp)
 
 都用到了一套类似的逻辑：
@@ -706,7 +708,7 @@ TreeView 树视图容器排序 [jsontree_UI.cpp](src/LogicParts_src/jsonUtils_sr
 |优势|可以通过键快速访问，顺序不敏感|可以随便排列|
 |劣势|不能随便排列，遍历不保顺序|访问太麻烦了，只能靠下标|
 
-很容易就能发现两者是优劣势互补的，而两者也很容易互相联系
+很容易就能发现两者是优劣势互补的，也很容易互相联系
 
 ```text
 键      | 值       |  下标    |   项目

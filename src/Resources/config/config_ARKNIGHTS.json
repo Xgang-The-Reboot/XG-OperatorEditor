@@ -15,7 +15,7 @@
     },
     "enums": {
         "CodeList": [
-            "未定义",
+            "自定义等级",
             "支援机械",
             "预备干员",
             "正式干员",
@@ -245,13 +245,23 @@
         "Operator/Basic/Scalars": {
             "Belong_To": {
                 "editType": "QLineEdit",
-                "order": 8,
+                "order": 10,
                 "translation": "阵营"
             },
             "Branch": {
                 "editType": "QLineEdit",
                 "order": 2,
                 "translation": "分支"
+            },
+            "Descriptable" : {
+                "editType": "QCheckBox",
+                "order" : 3,
+                "translation" : "是否编辑分支说明"
+            },
+            "Branch_Description" :{
+                "editType" :"QPlainTextEdit",
+                "order" : 4,
+                "translation" : "分支说明"
             },
             "Class": {
                 "editType": "QLineEdit",
@@ -260,37 +270,37 @@
             },
             "Combat_Experience": {
                 "editType": "QLineEdit",
-                "order": 5,
+                "order": 7,
                 "translation": "战斗经验"
             },
             "From": {
                 "editType": "QLineEdit",
-                "order": 7,
+                "order": 9,
                 "translation": "出身地"
             },
             "Gender": {
                 "editType": "QLineEdit",
-                "order": 4,
+                "order": 6,
                 "translation": "性别"
             },
             "Height": {
                 "editType": "QSpinBox",
-                "order": 10,
+                "order": 12,
                 "translation": "身高"
             },
             "Internal_Name": {
                 "editType": "QLineEdit",
-                "order": 3,
+                "order": 5,
                 "translation": "内部代号"
             },
             "Place_of_Birth": {
                 "editType": "QLineEdit",
-                "order": 6,
+                "order": 8,
                 "translation": "出生地"
             },
             "Race": {
                 "editType": "QLineEdit",
-                "order": 9,
+                "order": 11,
                 "translation": "种族"
             },
             "Star": {

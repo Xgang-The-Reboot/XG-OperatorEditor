@@ -199,6 +199,7 @@ public:
 	};
 	
 public:
+	inline Docs() = default;                                   // 你要是想做一个默认构造的，也中，允许。记得配合 setRoot 函数
 	explicit Docs(const QString& filePath);
  // 这个函数的作用和构造函数一样，只不过是能随时用的
 	void setRoot(const QString& filePath, Responses* responseCode = nullptr);
@@ -213,11 +214,14 @@ public:
 	dataSet replace(const QJsonValue& whatValue, const JsonPath& toWhere);
 	bool saveTo(const QString& filePath) const;
 	
-	bool isOK = true;                                          // 这个健康状态得公开
-private:
+	bool isOK = false;                                         // 默认不应该是 OK 的，因为刚把对象创建出来的时候还没加载文件
 	
+private:
 	QJsonObject rootObj;
 };
+
+Docs findConfig(Docs src_Document, Responses* responseCode = nullptr);
+
 }                                                           // 命名空间结束标志
 
 

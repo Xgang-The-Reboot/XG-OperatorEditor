@@ -125,6 +125,7 @@ namespace{                                                  // Anoymous BEGIN
 							}
 							// 其他情况不管，因为经过分析，布尔值、容器 都没有合理的解释（至少是目前）放入 QComboBox
 						}
+						comboBox->setCurrentIndex(srcObj.value(key).toInt());
 						formLayout->addRow(label, comboBox);
 						break;
 					}
@@ -231,6 +232,9 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 			
 			// 先把原始索引放进去
 			for (auto it = tempObject.constBegin();it != tempObject.constEnd();it++){
+				if (!JsonIO::isVisible(it.key())){
+					continue;
+				}
 				sortedKeys.append(it.key());
 			}
 			
@@ -240,10 +244,7 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 				return orderOf(keyA) < orderOf(keyB);
 			}
 	 );
-			// BUG 数据索引没放错，排序没问题，但是最后只能呈现出第一个，调试发现是创建控件的时候搞错了，是不是没进循环啊？
-			// 卧槽还真是，创建完控件直接退了
-			// BUG++ 现在把所有的 return 全换成 break 了，然后 BugJump 了！ 现在所有的控件都会在走完自己的分支之后再走一遍默认回退
-			// NOTICE 所有 Bug 全部修好，提交留做存档
+
 			creatWidget(sortedKeys, tempObject, config, refDict, formHost, form);
 		}
 	}

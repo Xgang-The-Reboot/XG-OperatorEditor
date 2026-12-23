@@ -15,6 +15,8 @@
 				"Star" : 6,
 				"Class" : "术士",
 				"Branch" : "中坚术士",
+				"Descriptable" : true,
+				"Branch_Description" : "如果是自定义分支，请启用上面的开关，并输入分支属性",
 				"Internal_Name" : "char_325799_nzmt",
 				"Gender" : "男",
 				"Combat_Experience" : "无战斗经验",
