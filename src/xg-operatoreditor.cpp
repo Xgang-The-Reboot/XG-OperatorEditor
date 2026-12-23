@@ -45,10 +45,15 @@ void XG_OperatorEditor::init_Model()
 	editor_UI->operatorArchiveIndex->setModel(editor_Model);
 }
 
+// 显式地设置一下视图属性
 void XG_OperatorEditor::init_EditorProperty()
 {
 	editor_UI->operatorArchiveIndex->expandAll();
 	editor_UI->operatorArchiveIndex->setEditTriggers(QAbstractItemView::NoEditTriggers);
+	editor_UI->operatorArchiveIndex->setAnimated(true);
+	editor_UI->operatorArchiveIndex->setExpandsOnDoubleClick(true);
+	editor_UI->operatorArchiveIndex->setDragEnabled(true);     // 注意：该属性只能启用条目拖动，具体行为应该编程实现
+	editor_UI->operatorArchiveIndex->setAutoExpandDelay(1000);
 }
 
 // 开一个代理函数，因为直接把 EditAreaUI 的 render 函数带过来根本没法用，这个代理函数用于适配 connect
