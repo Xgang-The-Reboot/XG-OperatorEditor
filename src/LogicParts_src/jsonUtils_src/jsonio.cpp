@@ -593,7 +593,7 @@ bool JsonIO::Docs::saveTo ( const QString& filePath ) const
 
 // NOTICE 该函数目前是实验性的，目前已经完成了理论验证
 // 逻辑很粗暴，就是进行路径拼接，但是这种简单的办法比任何正则匹配都好用
-// 因为我的要求是：必须在成选装文件夹内的 config 目录下，并且完全匹配，一个字都不能差
+// 因为我的要求是：必须在安装文件夹内的 config 目录下，并且完全匹配，一个字都不能差
 // 路径拼接+相等比较完全符合我的要求
 // 
 // 双检查逻辑原理论证成功
@@ -632,7 +632,7 @@ JsonIO::Docs JsonIO::findConfig(Docs src_Document, Responses* responseCode)
 			}
 		}else{
 			if (responseCode){
-				*responseCode = requestResult.responseCode;
+				*responseCode = Responses::BadRequest;                  // 原来这里会返回文档打开的错误码，但是文档已经成功打开了，使用文档的状态码只会导致出错却返回正常
 			}
 			return Docs();                                           // 否则返回默认构造
 		}

@@ -12,6 +12,7 @@
 # include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 # include "LogicParts/jsonUtils/jsonio.hpp"
 # include "LogicParts/jsonUtils/jsontree_UI.hpp"
+# include "Eggs.hpp"
 
 /* 
  * 文档声明：
@@ -36,7 +37,7 @@ private:
 	void reset_Model();
 	void init_Model();
 	void init_EditorProperty();
-	void rederProxy(const QModelIndex& item);
+	void renderProxy(const QModelIndex& item);
 	void checkDocLoad(const JsonIO::Docs& doc) const;
 	
 	// 目前先用方舟模板测试
@@ -47,6 +48,14 @@ private:
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
     const QString appName = "XG 干员档案编辑器";
+    
+    // NOTICE 彩蛋，不参与任何业务逻辑，相关类和业务无关
+    // 新干员追加！你问变量名 SD 和 KT 是啥？ 看右面的构造函数参数！
+    // 已经在析构函数中添加好删除了
+    const OPERATOR * char_sd_0000 = new OPERATOR("StarDust", 6);
+    //                                            ^^^^^^^^ 非官方个人翻译，？？？？根本没给官方译名
+    const OPERATOR * char_kt_0000 = new OPERATOR("Kasane Teto", 6);
+    //                                            ~~~~~~~^^^^ 看这个总知道了吧
 };
 
 #endif // XG_OPERATOREDITOR_H

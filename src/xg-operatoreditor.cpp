@@ -18,16 +18,24 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 	 editor_UI->operatorArchiveIndex->selectionModel()
    , &QItemSelectionModel::currentChanged
    , this
-   , &XG_OperatorEditor::rederProxy
+   , &XG_OperatorEditor::renderProxy
   );
 }
 
-XG_OperatorEditor::~XG_OperatorEditor() = default;
+XG_OperatorEditor::~XG_OperatorEditor(){
+	delete char_sd_0001;
+	delete char_kt_0001;
+	// 彩蛋归彩蛋，内存安全还是要保护一下的
+};
 
 void XG_OperatorEditor::reset_Model()
 {
+	if(editor_Model->rowCount() > 0){
+		editor_Model->removeRows(0, editor_Model->rowCount());    // 怪哦，模型倒是提供了批量删除
+	}
+	
 	testDoc.refresh();
-	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullpathSheet(), testDoc.rootObject());
+	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullPathSheet(), testDoc.rootObject());
 
 	UITree::makeModel(
 	 editor_Model->invisibleRootItem()
@@ -42,7 +50,7 @@ void XG_OperatorEditor::reset_Model()
 void XG_OperatorEditor::init_Model()
 {
 	testDoc.refresh();
-	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullpathSheet(), testDoc.rootObject());
+	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullPathSheet(), testDoc.rootObject());
 	
 	UITree::makeModel(
 	 editor_Model->invisibleRootItem()
@@ -57,20 +65,26 @@ void XG_OperatorEditor::init_Model()
 
 
 
-// 显式地设置一下视图属性
+// 显式地设置一下视图属性，注意：并不需要在意顺序
 void XG_OperatorEditor::init_EditorProperty()
 {
 	editor_UI->operatorArchiveIndex->expandAll();
 	editor_UI->operatorArchiveIndex->setEditTriggers(QAbstractItemView::NoEditTriggers);
 	editor_UI->operatorArchiveIndex->setAnimated(true);
 	editor_UI->operatorArchiveIndex->setExpandsOnDoubleClick(true);
-	editor_UI->operatorArchiveIndex->setDragEnabled(true);     // 注意：该属性只能启用条目拖动，具体行为应该编程实现
+	editor_UI->operatorArchiveIndex->setSelectionMode(QAbstractItemView::ExtendedSelection);
+ 
+ // 看着晃眼睛，还是关掉吧
+	editor_UI->operatorArchiveIndex->setAlternatingRowColors(false);
+	editor_UI->operatorArchiveIndex->setDragEnabled(true);     // 注意：该属性只能启用条目拖动，具体行为应该编程实现，Qt 也是这么要求的，需要自己重写事件
+	// editor_UI->operatorArchiveIndex->setDragDropMode(QAbstractItemView::InternalMove); // 设置后会出现严重的行为错误
+	editor_UI->operatorArchiveIndex->setAutoScroll(true);
 	editor_UI->operatorArchiveIndex->setAutoExpandDelay(1000);
-	editor_UI->operatorArchiveIndex->setHeaderHidden(true);    // 现在舒服了，原来的获取表头代码先不动，万一我反悔了呢？
+	editor_UI->operatorArchiveIndex->setHeaderHidden(true);
 }
 
 // 开一个代理函数，因为直接把 EditAreaUI 的 render 函数带过来根本没法用，这个代理函数用于适配 connect
-void XG_OperatorEditor::rederProxy(const QModelIndex& item)
+void XG_OperatorEditor::renderProxy(const QModelIndex& item)
 {
 	// 大肥鱼指出在重建模型的时候会发出一个非法的条目，用这个来接受暗号防止把程序弄崩溃
 	if (!item.isValid()){

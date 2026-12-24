@@ -55,7 +55,7 @@ namespace{                                                  // Anoymous BEGIN
    , QFormLayout* formLayout
    ){
 	   for (const QString& key : sortedIndexKeys){
-		   
+		
 			const auto& itOf_iP = refDict.constFind(key);
 			
 			QLabel* label = new QLabel(formHost);
@@ -178,12 +178,8 @@ namespace{                                                  // Anoymous BEGIN
 namespace EditAreaUI{                                       // EditAreaUI BEGIN
 
 
-	void render(
-	 JsonIO::JsonPath containerPath
-   , const JsonIO::Docs& doc
-   , const JsonIO::Docs& config
-   , QWidget* formHost)
-	{
+	void render(JsonIO::JsonPath containerPath,const JsonIO::Docs& doc, const JsonIO::Docs& config, QWidget* formHost)
+{
 		
 		QFormLayout* form = qobject_cast<QFormLayout*>(formHost->layout());
 		if (!form){

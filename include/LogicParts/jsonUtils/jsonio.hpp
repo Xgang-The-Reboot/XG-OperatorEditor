@@ -208,7 +208,7 @@ public:
 	{
 		return rootObj;
 	}
-	inline JsonPathSheet fullpathSheet() const
+	inline JsonPathSheet fullPathSheet() const
 	{
 		return pathSheet;
 	}
@@ -223,6 +223,7 @@ public:
 	bool isOK = false;                                         // 默认不应该是 OK 的，因为刚把对象创建出来的时候还没加载文件
 	
 private:
+	bool isModified = false;
 	JsonPathSheet pathSheet;
 	QJsonObject rootObj;
 };
