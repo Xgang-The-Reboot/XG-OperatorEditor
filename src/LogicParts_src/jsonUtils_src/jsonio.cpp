@@ -12,6 +12,7 @@ using JsonIO::Responses;
 using JsonIO::PathNode;
 
 namespace{                                                  // BEGIN
+
 // 辅助函数，打印 Json 路径
 void printJsonPath(const JsonPath& path){
 	QString pathMessage = QStringLiteral("/");
@@ -250,8 +251,8 @@ QJsonValue replaceAt(
 			return srcValue;
 		}
 		auto recValue = nowObj.value(nowNode.key);
-		qDebug() << "当前所在对象的结构是" << nowObj.keys();
-		qDebug() << "即将访问：" << nowNode.key;
+		// qDebug() << "当前所在对象的结构是" << nowObj.keys();
+		// qDebug() << "即将访问：" << nowNode.key;
 		recValue = replaceAt( recValue, location, replacement, maxDepth, responseCode, depth+1);
 		nowObj.insert(nowNode.key, recValue );
 		return nowObj;                                            // 理论上最后一定会停在这里，因为最后会返回一个根对象
@@ -271,8 +272,8 @@ QJsonValue replaceAt(
 			return nowArr;
 			}
 		auto recValue = nowArr.at(nowNode.index);
-		qDebug() << "当前所在数组的元素数量是：" << nowArr.size();
-		qDebug() << "当前路径节点：" << nowNode.index;
+		// qDebug() << "当前所在数组的元素数量是：" << nowArr.size();
+		// qDebug() << "当前路径节点：" << nowNode.index;
 		recValue = replaceAt( recValue, location, replacement, maxDepth, responseCode, depth+1);
 		nowArr.replace(nowNode.index, recValue );
 		return nowArr;
@@ -299,22 +300,27 @@ bool JsonIO::saveTo ( const QString& filePath, const QJsonObject& saveRootObj, R
 		if(responseCode){
 			*responseCode = Responses::Forbbidon;
 		}
-		qDebug() << "文件 " << filePath << "保存失败";
-		qDebug() << "原因是：" << file.errorString();
+		qDebug() << "文件 "
+						<< filePath << "保存失败";
+		qDebug() << "原因是：" 
+						<< file.errorString();
 		return false;
 	}
 	QJsonDocument saveDoc(saveRootObj);
 	QByteArray saveBinary = saveDoc.toJson();
 	file.write(saveBinary);
 	if(file.commit()){
-		qDebug() << "文件" << filePath << "保存成功";
+		qDebug() << "文件" 
+						<< filePath << "保存成功";
 		if (responseCode){
 			*responseCode = Responses::OK;
 		}
 		return true;
 	}else{
-		qDebug() << "文件" << filePath << "保存失败";
-		qDebug() << "原因为" << file.errorString();
+		qDebug() << "文件"
+						<< filePath << "保存失败";
+		qDebug() << "原因为"
+						<< file.errorString();
 		if (responseCode){
 			*responseCode = Responses::ExpextedError;
 			}
@@ -535,25 +541,36 @@ JsonIO::Responses JsonIO::Docs::refresh()
 
 JsonIO::Docs::dataSet JsonIO::Docs::add (const QString& whatName, const QJsonValue& whatValue, const JsonPath& toWhere )
 {
-	dataSet results;
-	results.value = creatAt(rootObj, toWhere, whatName, whatValue, &results.responseCode );
-	rootObj = results.value.toObject();
-	return results;
+	dataSet result;
+	result.value = creatAt(rootObj, toWhere, whatName, whatValue, &result.responseCode );
+	rootObj = result.value.toObject();
+	
+	if (result.responseCode == Responses::OK){
+	 isModified = true;
+   }
+	
+	return result;
 }
 
 JsonIO::Docs::dataSet JsonIO::Docs::get ( const JsonPath& location ) const
 {
 	dataSet result;
 	result.value = valueAt(rootObj, location, &result.responseCode );
+
+	
 	return result;
 }
 
-// 根据踩到的坑来说，这个函数最好改成 bool 就像 Qt 的 insert 和 append
 JsonIO::Docs::dataSet JsonIO::Docs::remove ( const JsonPath& what )
 {
 	dataSet result;
 	result.value = removeAt(rootObj, what, &result.responseCode );
 	rootObj = result.value.toObject();
+	
+	if (result.responseCode == Responses::OK){
+	 isModified = true;
+   }
+	
 	return result;
 }
 
@@ -562,6 +579,11 @@ JsonIO::Docs::dataSet JsonIO::Docs::replace ( const QJsonValue& whatValue, const
 	dataSet result;
 	result.value = replaceAt(rootObj, toWhere, whatValue,toWhere.size(), &result.responseCode );
 	rootObj = result.value.toObject();
+	
+	if (result.responseCode == Responses::OK){
+		isModified = true;
+	}
+	
 	return result;
 }
 
@@ -580,14 +602,15 @@ void JsonIO::Docs::setRoot(const QString& filePath, Responses* responseCode)
 	rootObj = bufferObj;
 }
 
-bool JsonIO::Docs::saveTo ( const QString& filePath ) const
+JsonIO::Docs::dataSet JsonIO::Docs::saveTo ( const QString& filePath )
 {
-	Responses responseCode;
-	JsonIO::saveTo(filePath, rootObj, &responseCode);
-	if (responseCode != Responses::OK){
-		return false;
+	dataSet requestResult;
+	JsonIO::saveTo(filePath, rootObj, &requestResult.responseCode);
+	if (requestResult.responseCode != Responses::OK){
+		return requestResult;
 	}
-	return true;
+	isModified = false;
+	return requestResult;
 }
 
 

@@ -1,6 +1,8 @@
 #ifndef XG_OPERATOREDITOR_H
 #define XG_OPERATOREDITOR_H
 
+#include <functional>
+
 #include <QMainWindow>
 #include <QStandardItemModel>
 #include <QString>
@@ -8,6 +10,7 @@
 #include <QHash>
 #include <memory>
 #include <QIcon>
+#include <QFileDialog>
 
 # include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 # include "LogicParts/jsonUtils/jsonio.hpp"
@@ -34,6 +37,13 @@ public:
     ~XG_OperatorEditor() override;
     
 private:
+	
+	std::function<JsonIO::Responses(const QJsonValue&, const JsonIO::JsonPath&)> editorProxy
+	  = [this](const QJsonValue& what, const JsonIO::JsonPath& toWhere){
+		  const JsonIO::Docs::dataSet requestResults = testDoc.replace(what, toWhere);
+		  return requestResults.responseCode;
+	};
+	
 	void reset_Model();
 	void init_Model();
 	void init_EditorProperty();
@@ -42,7 +52,7 @@ private:
 	
 	// 目前先用方舟模板测试
     // 先加载源文件，再加载配置
-    JsonIO::Docs testDoc = JsonIO::Docs(templates_AK::path::EXAMPLE_FILE);
+    JsonIO::Docs testDoc = JsonIO::Docs(QFileDialog::getOpenFileName(this, tr("Open json file"),QString(), tr("Json file or config (*.json)")));
 	JsonIO::Docs configDoc = JsonIO::findConfig(testDoc);
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);

@@ -45,6 +45,7 @@ enum class Responses{
 	GoldenGlow = 0xFF0107,                                      // 原型是 HTTP 状态码 的 I'm a teapot ，无意义彩蛋，使用 0xFF 当开头是防止和已有错误码撞上，毕竟以后我可能会发癫真的用上它
 };
 
+
 } // -----------------------------------------------END
 
 # endif

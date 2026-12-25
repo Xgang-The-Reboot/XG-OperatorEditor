@@ -204,25 +204,37 @@ public:
  // 这个函数的作用和构造函数一样，只不过是能随时用的
 	void setRoot(const QString& filePath, Responses* responseCode = nullptr);
 	
-	inline QJsonObject rootObject() const                      // 我甚至都不知道我这个 inline 是怎么想起来要加的，但总之不是坏事
-	{
-		return rootObj;
+	inline bool statu() const {
+		return isOK;
 	}
+	inline bool modificationState() const
+	{
+		return isModified;
+	}
+	
 	inline JsonPathSheet fullPathSheet() const
 	{
 		return pathSheet;
 	}
 	
+	inline QJsonObject rootObject() const                      // 我甚至都不知道我这个 inline 是怎么想起来要加的，但总之不是坏事
+	{
+		return rootObj;
+	}
+	
 	JsonIO::Responses refresh();
+	
 	dataSet get(const JsonPath& location) const;
+	
 	dataSet add(const QString& whatName, const QJsonValue& whatValue, const JsonPath& toWhere);
 	dataSet remove ( const JsonPath& what );
 	dataSet replace(const QJsonValue& whatValue, const JsonPath& toWhere);
-	bool saveTo(const QString& filePath) const;
 	
-	bool isOK = false;                                         // 默认不应该是 OK 的，因为刚把对象创建出来的时候还没加载文件
+	dataSet saveTo(const QString& filePath) ;
+	
 	
 private:
+	bool isOK = false;                                         // 默认不应该是 OK 的，因为刚把对象创建出来的时候还没加载文件
 	bool isModified = false;
 	JsonPathSheet pathSheet;
 	QJsonObject rootObj;

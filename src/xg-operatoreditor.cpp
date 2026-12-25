@@ -14,19 +14,31 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
     checkDocLoad(testDoc);
     init_Model();
     init_EditorProperty();
+    
     connect(
 	 editor_UI->operatorArchiveIndex->selectionModel()
    , &QItemSelectionModel::currentChanged
    , this
    , &XG_OperatorEditor::renderProxy
   );
+
+  // 再简单测试一下保存能不能成，先用绝对路径。
+	connect(
+		editor_UI->act_saveFile, &QAction::triggered, 
+		this, [this](){
+			testDoc.saveTo("PATH_YOU_LIKE");
+		}
+	  );
 }
 
 XG_OperatorEditor::~XG_OperatorEditor(){
-	delete char_sd_0001;
-	delete char_kt_0001;
+	delete char_sd_0000;
+	delete char_kt_0000;
 	// 彩蛋归彩蛋，内存安全还是要保护一下的
 };
+
+	
+
 
 void XG_OperatorEditor::reset_Model()
 {
@@ -45,7 +57,6 @@ void XG_OperatorEditor::reset_Model()
    , Hash_Of_ChildPaths
    );
 }
-
 
 void XG_OperatorEditor::init_Model()
 {
@@ -95,12 +106,13 @@ void XG_OperatorEditor::renderProxy(const QModelIndex& item)
 	, testDoc
 	, configDoc
 	, editor_UI->mainEditorView->widget()                      // scroolArea 本身不是控件，里面有一个控件结构
+	, editorProxy
    );
 }
 
 void XG_OperatorEditor::checkDocLoad(const JsonIO::Docs& doc) const
 	{
-	 if (doc.isOK){
+	 if (doc.statu()){
 		 editor_UI->statusBar->showMessage("文档打开成功", 3000);
 	}else{
 		editor_UI->statusBar->showMessage("文档打开失败", 3000);        // 目前只能看有没有错，但是判断不了为什么错，因为路径不存在而打开失败其实是很常见的事情
