@@ -163,6 +163,11 @@
 
 ```json
 	"itemProperty" : {
+		"GENERAL" : {
+			"item0" : {
+				"..." : "..."
+			}
+		},
 		"key0" : {
 			"item0" : {
 				"order" : 0,

@@ -102,8 +102,7 @@
                 "order": 1,
                 "translation": "天赋"
             },
-            "Operator/Stronghold_Protocol" : {
-            ".self" : {
+            "Stronghold_Protocol" : {
                 "editType" : "Indirect",
                 "order" : 8,
                 "translation" : "卫戍协议"
@@ -112,7 +111,8 @@
                 "editType": "Indirect",
                 "order": 2147483647,
                 "translation": "干员总览"
-            },
+            }
+        },
         "Operator/Stronghold_Protocol" : {
             ".self" : {
                 "editType" : "Indirect",
