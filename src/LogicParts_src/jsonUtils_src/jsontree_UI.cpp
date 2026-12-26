@@ -1,5 +1,4 @@
 #include "LogicParts/templates.hpp"
-#include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 #include "LogicParts/jsonUtils/jsontree_UI.hpp"
 #include <climits>
 
@@ -20,13 +19,10 @@ QString titleOf (
 		if (tempObj.contains(QStringLiteral("title")))
 		{
 			result = tempObj.value(QStringLiteral("title")).toString();
-		}
-		else
-			if (tempObj.contains(QStringLiteral("name")))
+		}else if (tempObj.contains(QStringLiteral("name")))
 		{
 			result = tempObj.value(QStringLiteral("name")).toString();
-		}
-		else
+		}else
 		{
             result = QStringLiteral("[%1]").arg(lastNode.index);
         }

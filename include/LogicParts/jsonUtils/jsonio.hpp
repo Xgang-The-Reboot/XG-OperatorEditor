@@ -125,12 +125,6 @@ bool isVisible(const QString& key) ;
  * 另请参阅： PathNode 结构
  * 			JsonPath 类型别名
  * 
- * 公共非函数成员： ================================= BEGIN
- *  类型  | 名称  |  备注
- * -----|-------|--------
- * bool | isOK | 默认为 true，表示文档最近一次加载是否成功
- * struct | dataSet | 封装了函数执行的响应码和最后的返回结果
- * 
  * dataSet -------------------------------
  * enum class Responses responseCode 
  * 状态码，判断状态用的，默认为 Undefined ，执行完函数并一切正常后应转为 OK
@@ -149,13 +143,16 @@ bool isVisible(const QString& key) ;
  * 公共函数成员: ==================================== BEGIN
  * 
  * Docs 构造函数 -------------------
+ * 重载 (const QString& filePath)
  * 从给定的文件路径中进行解析并创建以该文件为模板的对象
+ * 
+ * 重载 ()
+ * 进行默认构造；
  * 
  * 另请参见： setRoot()
  * 
  * void setRoot -------------------
- * 与 构造函数功能相同，但是可以随时使用
- * 失败时不会进行替换
+ * 按照给出的路径重新加载 Json 文件
  * 
  * 另请参见： 构造函数
  * 
@@ -165,18 +162,22 @@ bool isVisible(const QString& key) ;
  * add ----------------------------
  * 给定 键 要加入的值 一个容器路径 ，对 rootObj 插入你要加入的值
  * 给定的键在目标容器为数组时会被忽略
+ * 
  * NOTICE 注意：该函数 直接操作根对象并返回一个存有状态码和最终结果的 dataset
  * NOTICE 对于本函数，你应该主要检查 dataSet 中的 responseCode
  * 如果失败，不会对根对象进行修改
  * 
  * remove -------------------------
  * 给定 一个值的具体路径，对 rootObj 删除对应的键值对
+ * 
+ * CAUTION 注意：本编辑器设计不允许删除标量键值对（我在想要不要把这个设计解除掉，因为增删属性是一件很正常的事情）
  * NOTICE 注意：该函数 直接操作根对象并返回一个存有状态码和最终结果的 dataset
  * NOTICE 对于本函数，你应该主要检查 dataSet 中的 responseCode
  * 如果失败，不会对根对象进行修改
  * 
  * replace -------------------------
- * 给定 一个新的值 要替换的值的具体路径，对 rootObj 替换对应的键值对 
+ * 给定 一个新的值 要替换的值的具体路径，对 rootObj 对应的键替换值
+ * 
  * NOTICE 注意：该函数 直接操作根对象并返回一个存有状态码和最终结果的 dataset
  * NOTICE 对于本函数，你应该主要检查 dataSet 中的 responseCode
  * 如果失败，不会对根对象进行修改
@@ -230,7 +231,7 @@ public:
 	dataSet remove ( const JsonPath& what );
 	dataSet replace(const QJsonValue& whatValue, const JsonPath& toWhere);
 	
-	dataSet saveTo(const QString& filePath) ;
+	JsonIO::Responses saveTo(const QString& filePath) ;
 	
 	
 private:

@@ -320,6 +320,17 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 			creatWidget(containerPath, sortedKeys, tempObject, config, refDict, formHost, form, editorFunc);
 		}
 	}
+	
+	void clear(QWidget* formHost){
+	QFormLayout* form = qobject_cast<QFormLayout*>(formHost->layout());
+	if (!form){
+		return ;		                                                // 没安装就退出，没必要清除
+	}
+	while (form->rowCount()>0){
+		form->removeRow(form->rowCount()-1);
+		}
+	return;
+	}
 
 }                                                           // EditAreaUI END
 

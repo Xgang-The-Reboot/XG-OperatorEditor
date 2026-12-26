@@ -21,5 +21,8 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 	QWidget* formHost, 
 	const std::function<JsonIO::Responses(const QJsonValue&,const JsonIO::JsonPath&)>& editorFunc
    );
+
+	void clear(QWidget* formHost);
 	
 }                                                           // EditAreaUI END
+

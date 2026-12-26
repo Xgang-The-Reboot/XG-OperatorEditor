@@ -39,8 +39,8 @@ enum class Responses{
 	Unterminited = 416,                                        // 原型是 HTTP 状态码中的请求范围无效
 	OverRecursed = 444,                                        // 密4444达
 	
-	// 5XX 状态码：通常表示遇到了程序内部出现问题，一般不会用到，因为真出问题了我连发送这个错误的机会也不一定有
-	ExpextedError = 500,                                       // 出现位置错误用这个
+	// 5XX 状态码：通常表示遇到了程序内部出现问题，一般不会用到，
+	ExpextedError = 500,                                       // 位置有问题用这个
 	
 	GoldenGlow = 0xFF0107,                                      // 原型是 HTTP 状态码 的 I'm a teapot ，无意义彩蛋，使用 0xFF 当开头是防止和已有错误码撞上，毕竟以后我可能会发癫真的用上它
 };

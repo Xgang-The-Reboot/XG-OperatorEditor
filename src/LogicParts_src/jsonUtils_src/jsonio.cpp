@@ -602,15 +602,15 @@ void JsonIO::Docs::setRoot(const QString& filePath, Responses* responseCode)
 	rootObj = bufferObj;
 }
 
-JsonIO::Docs::dataSet JsonIO::Docs::saveTo ( const QString& filePath )
+JsonIO::Responses JsonIO::Docs::saveTo ( const QString& filePath )
 {
-	dataSet requestResult;
-	JsonIO::saveTo(filePath, rootObj, &requestResult.responseCode);
-	if (requestResult.responseCode != Responses::OK){
-		return requestResult;
+	Responses responseCode;
+	JsonIO::saveTo(filePath, rootObj, &responseCode);
+	if (responseCode != Responses::OK){
+		return responseCode;
 	}
 	isModified = false;
-	return requestResult;
+	return responseCode;
 }
 
 

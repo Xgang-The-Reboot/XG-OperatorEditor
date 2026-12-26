@@ -11,22 +11,54 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 {
     editor_UI->setupUi(this);
     this->setWindowTitle(appName);
-    checkDocLoad(testDoc);
+    checkDocLoad(Doc);
     init_Model();
-    init_EditorProperty();
     
-    connect(
+	connect(
 	 editor_UI->operatorArchiveIndex->selectionModel()
    , &QItemSelectionModel::currentChanged
    , this
    , &XG_OperatorEditor::renderProxy
   );
 
-  // 再简单测试一下保存能不能成，先用绝对路径。
+// 目前的测试用函数还没有很好的利用状态码机制，一是我自己太草率，把 responseCode 作为可选项，
+// 二也是我还没做好状态码展示机制，准备写一个 responseCode_cast() 函数
 	connect(
 		editor_UI->act_saveFile, &QAction::triggered, 
 		this, [this](){
-			testDoc.saveTo("PATH_YOU_LIKE");
+			if(const auto& responseCode = Doc.saveTo(currentPath); responseCode != JsonIO::Responses::OK){
+				this->editor_UI->statusBar->showMessage(QStringLiteral("文件保存失败，状态码 %1 ")
+														.arg(int(responseCode)), 5000);
+			}else{
+				this->editor_UI->statusBar->showMessage("文档保存成功", 5000);
+			}
+		}
+	  );
+
+	connect(
+		editor_UI->act_openFile, &QAction::triggered, 
+		this, &XG_OperatorEditor::loadProxy);
+	
+	// 不中嘞，导出的逻辑还是和保存不太一样的，导出要先确定现在已经打开了文件、构造新类、进行工厂转换、最后保存，
+	// 如果只是“另存到”，那就和保存逻辑一样
+	// QFileDialog 中有很多可选参数，值得学习一番
+	connect(
+		editor_UI->act_export, &QAction::triggered, 
+		this, [this](){
+			
+			if (!Doc.statu()){
+				this->editor_UI->statusBar->showMessage( QStringLiteral("当前文件状态异常，不进行导出，您是不是还没有打开文件？"), 3000);
+				return ;
+			}
+			
+			if (const auto responseCode = Doc.saveTo(QFileDialog::getSaveFileName(this, tr("Export file"), QString(), tr("XG-Editor Json (*.json);;SillyTavern card(ComingS∞n) (*.json)")));
+				responseCode != JsonIO::Responses::OK)
+			{
+				this->editor_UI->statusBar->showMessage(QStringLiteral("文件导出失败，状态码 %1 ")
+																		.arg(int(responseCode)));
+			}else{
+				this->editor_UI->statusBar->showMessage("导出成功", 3000);
+			}
 		}
 	  );
 }
@@ -46,12 +78,12 @@ void XG_OperatorEditor::reset_Model()
 		editor_Model->removeRows(0, editor_Model->rowCount());    // 怪哦，模型倒是提供了批量删除
 	}
 	
-	testDoc.refresh();
-	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullPathSheet(), testDoc.rootObject());
+	Doc.refresh();
+	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(Doc.fullPathSheet(), Doc.rootObject());
 
 	UITree::makeModel(
 	 editor_Model->invisibleRootItem()
-   , testDoc.rootObject()
+   , Doc.rootObject()
    , configDoc
    , {}
    , Hash_Of_ChildPaths
@@ -60,24 +92,25 @@ void XG_OperatorEditor::reset_Model()
 
 void XG_OperatorEditor::init_Model()
 {
-	testDoc.refresh();
-	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(testDoc.fullPathSheet(), testDoc.rootObject());
+	Doc.refresh();
+	const auto Hash_Of_ChildPaths = UITree::makeChildPathTable(Doc.fullPathSheet(), Doc.rootObject());
 	
 	UITree::makeModel(
 	 editor_Model->invisibleRootItem()
-   , testDoc.rootObject()
+   , Doc.rootObject()
    , configDoc
    , {}
    , Hash_Of_ChildPaths
    );
 
 	editor_UI->operatorArchiveIndex->setModel(editor_Model);
+	init_TreeViewProperty();
 }
 
 
 
 // 显式地设置一下视图属性，注意：并不需要在意顺序
-void XG_OperatorEditor::init_EditorProperty()
+void XG_OperatorEditor::init_TreeViewProperty()
 {
 	editor_UI->operatorArchiveIndex->expandAll();
 	editor_UI->operatorArchiveIndex->setEditTriggers(QAbstractItemView::NoEditTriggers);
@@ -103,12 +136,29 @@ void XG_OperatorEditor::renderProxy(const QModelIndex& item)
 	}
 	EditAreaUI::render(
 	 item.data(UITree::PathRole).value<JsonIO::JsonPath>()
-	, testDoc
+	, Doc
 	, configDoc
 	, editor_UI->mainEditorView->widget()                      // scroolArea 本身不是控件，里面有一个控件结构
 	, editorProxy
    );
 }
+
+void XG_OperatorEditor::loadProxy()
+{
+	currentPath = QFileDialog::getOpenFileName(this, tr("Open json file"),QString(), tr("Json file or config (*.json)"));
+	 
+	 // 大肥鱼提醒如果用户取消 QFileDialog 窗口，会返回一个空路径给我们做检查的，刚才没出错是因为不合法的路径会被我的 Json 库挡住不修改原来的对象。
+	if (currentPath.isEmpty()){
+		return ;
+	}
+	 Doc.setRoot(currentPath);
+	 configDoc = JsonIO::findConfig(Doc);
+	 Doc.refresh();
+	 EditAreaUI::clear(editor_UI->mainEditorView->widget());
+	 this->init_Model();
+	 this->setWindowTitle(QStringLiteral("%1 :: %2").arg(appName).arg(currentPath));
+}
+
 
 void XG_OperatorEditor::checkDocLoad(const JsonIO::Docs& doc) const
 	{

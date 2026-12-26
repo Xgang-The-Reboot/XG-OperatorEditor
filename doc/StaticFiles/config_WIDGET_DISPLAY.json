@@ -1,0 +1,48 @@
+{
+    ".declaration" : {
+        "isFor_XG-editor" : true,
+        "Schema_Version" : 2,
+        "Type_Match" : "WIDGET_DISPLAY"
+    },
+    "enums" : {
+        "QCBref" : [
+            "这是一个使用的值",
+            "QCB 会将自己的数值索引到对应枚举表对应位置的值"
+        ]
+    },
+    "itemProperty" :{
+        "GENERAL":{
+            "QLineEdit" : {
+                "translation" : "QLineEdit",
+                "order" : 0,
+                "editType" : "QLineEdit"
+            },
+            "QTextEdit && QPlainTextEdit" :{
+                "translation" : "QTextEdit && QPlainTextEdit",
+                "order" : 1,
+                "editType" : "QPlainTextEdit"
+            },
+            "QSpinBox" : {
+                "translation" : "QSpinBox",
+                "order" : 2,
+                "editType" : "QSpinBox"
+            },
+            "QDoubleSpinBox" : {
+                "translation" : "QDoubleSpinBox",
+                "order" : 3,
+                "editType" : "QDoubleSpinBox"
+            },
+            "QComboBox" :{
+                "translation" :"QComboBox",
+                "order" : 4,
+                "editType" : "QComboBox",
+                "enum" : "QCBref"
+            },
+            "QCheckBox" : {
+                "order" : 5,
+                "editType" : "QCheckBox",
+                "translation" : "QCheckBox"
+            }
+        }
+    }
+}

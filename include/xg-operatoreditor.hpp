@@ -40,20 +40,20 @@ private:
 	
 	std::function<JsonIO::Responses(const QJsonValue&, const JsonIO::JsonPath&)> editorProxy
 	  = [this](const QJsonValue& what, const JsonIO::JsonPath& toWhere){
-		  const JsonIO::Docs::dataSet requestResults = testDoc.replace(what, toWhere);
+		  const JsonIO::Docs::dataSet requestResults = Doc.replace(what, toWhere);
 		  return requestResults.responseCode;
 	};
 	
 	void reset_Model();
 	void init_Model();
-	void init_EditorProperty();
+	void init_TreeViewProperty();
 	void renderProxy(const QModelIndex& item);
+	void loadProxy();
 	void checkDocLoad(const JsonIO::Docs& doc) const;
 	
-	// 目前先用方舟模板测试
-    // 先加载源文件，再加载配置
-    JsonIO::Docs testDoc = JsonIO::Docs(QFileDialog::getOpenFileName(this, tr("Open json file"),QString(), tr("Json file or config (*.json)")));
-	JsonIO::Docs configDoc = JsonIO::findConfig(testDoc);
+	QString currentPath;
+    JsonIO::Docs Doc;
+	JsonIO::Docs configDoc;
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;

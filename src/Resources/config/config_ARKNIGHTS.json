@@ -2,6 +2,7 @@
     ".declaration": {
         "isFor_XG-editor" : true,
         "Name": "程序配置_明日方舟",
+        "Template_Type": "CONFIG",
         "Type_Match": "ARKNIGHTS",
         "Schema_Version": 2
     },
@@ -69,7 +70,7 @@
             "Basic": {
                 "editType": "Indirect",
                 "order": 0,
-                "translation": "基本信息"
+                "translation": "基础信息"
             },
             "File": {
                 "editType": "Indirect",
@@ -101,12 +102,17 @@
                 "order": 1,
                 "translation": "天赋"
             },
+            "Operator/Stronghold_Protocol" : {
+            ".self" : {
+                "editType" : "Indirect",
+                "order" : 8,
+                "translation" : "卫戍协议"
+            },
             ".self": {
                 "editType": "Indirect",
                 "order": 2147483647,
                 "translation": "干员总览"
-            }
-        },
+            },
         "Operator/Stronghold_Protocol" : {
             ".self" : {
                 "editType" : "Indirect",
