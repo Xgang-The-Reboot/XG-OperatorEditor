@@ -56,7 +56,7 @@
 - `order` 顺序：默认情况下，Qt 会按照键的首字符Ascii顺序进行排列。该属性指定您希望的顺序，防止内容混乱
 - `editType` 编辑控件类型：默认类型并非完全如您所愿。该属性用于控制使用何种控件类型，本编辑器支持的控件类型如下图所示，名称完全按照 Qt 官方命名
 
-[使用的示例文件](StaticFiles/widget display.json)
+[使用的示例文件](StaticFiles/WidgetDisplay.json)
 
 [使用的示例配置](StaticFiles/config_WIDGET_DISPLAY.json)
 
