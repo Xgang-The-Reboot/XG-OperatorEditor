@@ -126,30 +126,107 @@
             }
         },
         "Operator/Basic": {
+            "Stats" : {
+                "editType" : "Indirect",
+                "order" : 0,
+                "translation" : "数值"
+            },
             "Code": {
                 "editType": "Indirect",
-                "order": 2,
+                "order": 3,
                 "translation": "代号"
             },
             "Date_of_Birth": {
                 "editType": "Indirect",
-                "order": 3,
+                "order": 4,
                 "translation": "出生日期"
             },
             "Name": {
                 "editType": "Indirect",
-                "order": 1,
+                "order": 2,
                 "translation": "真名"
             },
             "Scalars": {
                 "editType": "Indirect",
-                "order": 0,
+                "order": 1,
                 "translation": "基础标量"
             },
             ".self": {
                 "editType": "Indirect",
                 "order": 2147483647,
                 "translation": "基础信息"
+            }
+        },
+        "Operator/Basic/Stats" : {
+            "Star": {
+                "editType": "QSpinBox",
+                "order": 0,
+                "translation": "星级"
+            },
+            "Class": {
+                "editType": "QLineEdit",
+                "order": 1,
+                "translation": "职业"
+            },
+            "Branch": {
+                "editType": "QLineEdit",
+                "order": 2,
+                "translation": "分支"
+            },
+            "Branch_Description" :{
+                "editType" :"QPlainTextEdit",
+                "order" : 3,
+                "translation" : "分支说明"
+            },
+            "HP" : {
+                "editType" : "QSpinBox",
+                "order" : 4,
+                "translation" : "生命值上限"
+            },
+            "ATK" : {
+                "editType" : "QSpinBox",
+                "order" : 5,
+                "translation" : "攻击力"
+            },
+            "DEF" : {
+                "editType" : "QSpinBox",
+                "order" : 6,
+                "translation" : "防御力"
+            },
+            "RES" : {
+                "editType" : "QSpinBox",
+                "order" : 7,
+                "translation" : "法术抗性"
+            },
+            "Redeployment_Time" : {
+                "editType" : "QSpinBox" ,
+                "order" : 8,
+                "translation" : "再部署冷却"
+            },
+            "DP_Cost" : {
+                "editType" : "QSpinBox",
+                "order" : 9,
+                "translation" : "再部署费用"
+            },
+            "Block" : {
+                "editType" : "QSpinBox",
+                "order" : 10,
+                "translation" : "阻挡数"
+            },
+            "Attack_Interval" : {
+                "editType" : "QDoubleSpinBox",
+                "order" : 11,
+                "translation" : "攻击间隔（秒）"
+            },
+            "Tags" : {
+                "editType" : "QLineEdit",
+                "order" : 11,
+                "translation" : "标签"
+            },
+            ".self" : {
+                "editType" : "Indirect",
+                "order" :2147483647,
+                "translation" : "数值"
             }
         },
         "Operator/Basic/Code": {
@@ -251,68 +328,43 @@
         "Operator/Basic/Scalars": {
             "Belong_To": {
                 "editType": "QLineEdit",
-                "order": 10,
+                "order": 5,
                 "translation": "阵营"
-            },
-            "Branch": {
-                "editType": "QLineEdit",
-                "order": 2,
-                "translation": "分支"
-            },
-            "Descriptable" : {
-                "editType": "QCheckBox",
-                "order" : 3,
-                "translation" : "是否编辑分支说明"
-            },
-            "Branch_Description" :{
-                "editType" :"QPlainTextEdit",
-                "order" : 4,
-                "translation" : "分支说明"
-            },
-            "Class": {
-                "editType": "QLineEdit",
-                "order": 1,
-                "translation": "职业"
             },
             "Combat_Experience": {
                 "editType": "QLineEdit",
-                "order": 7,
+                "order": 2,
                 "translation": "战斗经验"
             },
             "From": {
                 "editType": "QLineEdit",
-                "order": 9,
+                "order": 4,
                 "translation": "出身地"
             },
             "Gender": {
                 "editType": "QLineEdit",
-                "order": 6,
+                "order": 1,
                 "translation": "性别"
             },
             "Height": {
                 "editType": "QSpinBox",
-                "order": 12,
+                "order": 7,
                 "translation": "身高"
             },
             "Internal_Name": {
                 "editType": "QLineEdit",
-                "order": 5,
+                "order": 0,
                 "translation": "内部代号"
             },
             "Place_of_Birth": {
                 "editType": "QLineEdit",
-                "order": 8,
+                "order": 3,
                 "translation": "出生地"
             },
             "Race": {
                 "editType": "QLineEdit",
-                "order": 11,
+                "order": 6,
                 "translation": "种族"
-            },
-            "Star": {
-                "editType": "QSpinBox",
-                "order": 0,
-                "translation": "星级"
             },
             ".self": {
                 "editType": "Indirect",

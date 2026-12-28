@@ -11,12 +11,22 @@
 	},
 	"Operator" : {
 		"Basic" : {
-			"Scalars" : {
+			"Stats" : {
 				"Star" : 6,
 				"Class" : "术士",
 				"Branch" : "中坚术士",
-				"Descriptable" : true,
-				"Branch_Description" : "如果是自定义分支，请启用上面的开关，并输入分支属性",
+				"Branch_Description" : "输入分支描述",
+				"HP" : 1125,
+				"ATK" : 829,
+				"DEF" : 87,
+				"RES" : 10,
+				"Redeployment_Time" : 70,
+				"DP_Cost" : 20,
+				"Block" : 1,
+				"Attack_Interval" : 2.0,
+				"Tags" : "爆发 输出"
+			},
+			"Scalars" : {
 				"Internal_Name" : "char_325799_nzmt",
 				"Gender" : "男",
 				"Combat_Experience" : "无战斗经验",

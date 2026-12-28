@@ -38,7 +38,8 @@ bool isXG_EditorFile(QJsonObject rootObj)
 		}
 }
 
-bool isLatestVersion(QJsonObject rootObj){
+// 准备对该函数进行改造，采用文档中声明的版本进行比较
+ [[maybe_unused]] bool isLatestVersion(QJsonObject rootObj){
 	if (
 	 int version = rootObj.value(".declaration").toObject()
    .value("Schema_Version").toInt();
@@ -70,8 +71,7 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		if( responseCode ){
 			*responseCode = Responses::NotAnObject;
 		}
-		qDebug() << "文件 " << filePath << "因不是Json而打开失败，具体原因如下";
-		qDebug() << file.errorString();
+		qDebug() << "文件 " << filePath << "不是 Json 或者根值为数组";
 		file.close();
 		return false;
 	}
@@ -81,17 +81,6 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		}
 		qDebug() << "拒绝打开" << filePath << "原因如下：";
 		qDebug() << "不是本编辑器文件";
-		file.close();
-		return false;
-	}
-	
-	// 下面这个太绝对了，初代文件和新版文件没啥底层区别，无非就是结构和内容多寡的区别
-	if (!isLatestVersion(docJson.object())){
-		if (responseCode){
-			*responseCode = Responses::OutOfDate;
-		}
-		qDebug() << "拒绝打开" << filePath << "原因如下：";
-		qDebug() << "文件协议版本过低，当前为 2";
 		file.close();
 		return false;
 	}
@@ -421,9 +410,10 @@ QJsonValue JsonIO::creatAt(
 	return replaceAt(rootObj, path, valueBottom, path.size());
 }
 
-QJsonValue JsonIO::removeAt ( const QJsonValue& srcValue
-, const JsonPath& location
-, Responses* responseCode )
+QJsonValue JsonIO::removeAt (
+	  const QJsonValue& srcValue
+	, const JsonPath& location
+	, Responses* responseCode )
 {
 	if (location.isEmpty()){
 		if (responseCode){
