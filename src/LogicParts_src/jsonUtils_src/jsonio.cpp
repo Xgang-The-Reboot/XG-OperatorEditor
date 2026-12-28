@@ -6,6 +6,8 @@
 #include <QDebug>
 #include <QString>
 
+#include <QCoreApplication>
+
 using JsonIO::JsonPathSheet;
 using JsonIO::JsonPath;
 using JsonIO::Responses;
@@ -38,18 +40,10 @@ bool isXG_EditorFile(QJsonObject rootObj)
 		}
 }
 
-// 准备对该函数进行改造，采用文档中声明的版本进行比较
- [[maybe_unused]] bool isLatestVersion(QJsonObject rootObj){
-	if (
-	 int version = rootObj.value(".declaration").toObject()
-   .value("Schema_Version").toInt();
-   
-		version == 2
-   ){
-		return true;
-	}else{
-		return false;
-	}
+// 函数改造已完成，但是尚未采用
+[[maybe_unused]] bool isLatestVersion(const QJsonObject& rootObj,const QJsonObject& configObj ){
+	// Qt 官方文档中提到，QJsonValue 是有相等比较性的，所以可以直接用 == ，也允许用各种方式指定自己的版本
+	return (rootObj.value(".declaration").toObject().value("Schema_Version") == configObj.value(".declaration").toObject().value("Schema_Version"));
 }
 
 // 这个函数只管能不能打开Json，但是内嵌了另一个管文件合法性的函数
@@ -84,7 +78,6 @@ bool loadJson(const QString& filePath, QJsonValue& rootValue, Responses* respons
 		file.close();
 		return false;
 	}
-	
 	rootValue = docJson.object();
 	file.close();                                              // 用完别忘了还回去
 	qDebug() << "位于 " << filePath << " 的文件被成功打开";
@@ -368,8 +361,6 @@ QJsonValue JsonIO::creatAt(
 , Responses* responseCode)
 {
 	QJsonValue valueBottom = valueAt(rootObj, path, responseCode);
-	// 先对已经获取到的最底层值进行处理
-	// 踩了个作用域的坑，值得记笔记
 	switch ( valueBottom.type()){
 		case (QJsonValue::Object):{
 			auto objEnd = valueBottom.toObject();
@@ -477,10 +468,15 @@ QJsonValue JsonIO::removeAt (
 			}
 		}
 		default :{
+	  
+	  // NOTE 解释一下：目前都是按照父节点的值来判定的 case ，如果父节点是一个标量的话……
+	  // 那么必定不可能有子值，所以就是没有这个路径
+	  // 显然：我的编辑器能删除标量，一直都可以，但是在给出的提示上不精准
+	  
 			if (responseCode){
-				*responseCode = Responses::Forbbidon;
+				*responseCode = Responses::NotFound;
 			}
-			qDebug() << "本编辑器不支持删除标量";
+			qDebug() << "路径不存在";
 			return srcValue;
 		}
 	}
@@ -506,6 +502,54 @@ bool JsonIO::isVisible(const QString& key)
 {
 	return !key.startsWith(QLatin1Char('.'));
 }
+
+const QString JsonIO::response_cast(const Responses& responseCode)
+{
+	switch (responseCode){
+		case Responses::Undefined :{
+			return QCoreApplication::translate("JsonIO","未定义/未知错误");
+		}
+		case Responses::OK :{
+			return QCoreApplication::translate("JsonIO", "一切正常");
+		}
+		case Responses::OutOfDate :{
+			return QCoreApplication::translate("JsonIO", "配置或文档文件版本不对应，请检查文件中的 \".declaration\" 区域来确认");
+		}
+		case Responses::BadRequest : {
+			return QCoreApplication::translate("JsonIO", "不符合规范的请求");
+		}
+		case Responses::Forbbidon :{
+			return QCoreApplication::translate("JsonIO", "对该路径的访问被拒绝");
+		}
+		case Responses::NotFound :{
+			return QCoreApplication::translate("JsonIO", "路径所对应的值不存在");
+		}
+		case Responses::NotAnObject :{
+			return QCoreApplication::translate("JsonIO", "文件根不是一个 Json 对象，您是不是打开了一个 Cookies 文件？");
+		}
+		case Responses::KeyIsAlreadyExist :{
+			return QCoreApplication::translate("JsonIO", "对应的键已经存在, 拒绝创建，您可以试试重命名");
+		}
+		case Responses::WrongType :{
+			return QCoreApplication::translate("JsonIO", "在解析的时候遇到了错误的路径节点类型");
+		} 
+		case Responses::EmptyLocation :{
+			return QCoreApplication::translate("JsonIO", "空的 Json 路径");
+		}
+		case Responses::OverRecursed :{
+			return QCoreApplication::translate("JsonIO", "递归超限，最大允许 32 层");
+		}
+		case Responses::ExpextedError :{
+			return QCoreApplication::translate("JsonIO", "遇到其他错误，请查看给出的原因");
+		}
+		case Responses::GoldenGlow :{
+			return QCoreApplication::translate("JsonIO", "今天也要开开心心的哦");
+		}
+	}
+	return QCoreApplication::translate("JsonIO", "未定义/未知错误");
+}
+
+
 
 
 // -------------------------------------------------------------------------------------------------------------
@@ -577,19 +621,18 @@ JsonIO::Docs::dataSet JsonIO::Docs::replace ( const QJsonValue& whatValue, const
 	return result;
 }
 
-void JsonIO::Docs::setRoot(const QString& filePath, Responses* responseCode)
+JsonIO::Responses JsonIO::Docs::setRoot(const QString& filePath)
 {
-	Responses localCode = Responses::Undefined;
-	auto bufferObj = load(filePath, &localCode).toObject();
-	if (responseCode){
-		*responseCode = localCode;
-	}
-	if (localCode != Responses::OK){
+	Responses responseCode = Responses::Undefined;
+	auto bufferObj = load(filePath, &responseCode).toObject();
+	
+	if (responseCode != Responses::OK){
 		isOK = false;
-		return ;
+	}else{
+		isOK = true;
+		rootObj = bufferObj;
 	}
-	isOK = true;
-	rootObj = bufferObj;
+	return responseCode;
 }
 
 JsonIO::Responses JsonIO::Docs::saveTo ( const QString& filePath )
@@ -605,11 +648,6 @@ JsonIO::Responses JsonIO::Docs::saveTo ( const QString& filePath )
 
 
 // NOTICE 该函数目前是实验性的，目前已经完成了理论验证
-// 逻辑很粗暴，就是进行路径拼接，但是这种简单的办法比任何正则匹配都好用
-// 因为我的要求是：必须在安装文件夹内的 config 目录下，并且完全匹配，一个字都不能差
-// 路径拼接+相等比较完全符合我的要求
-// 
-// 双检查逻辑原理论证成功
 JsonIO::Docs JsonIO::findConfig(Docs src_Document, Responses* responseCode)
 {
 	Docs result;

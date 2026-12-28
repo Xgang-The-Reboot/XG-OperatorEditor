@@ -1,6 +1,7 @@
 #ifndef XG_OPERATOREDITOR_H
 #define XG_OPERATOREDITOR_H
 
+
 #include <functional>
 
 #include <QMainWindow>
@@ -8,9 +9,13 @@
 #include <QString>
 #include <QModelIndex>
 #include <QHash>
-#include <memory>
 #include <QIcon>
 #include <QFileDialog>
+#include <QCloseEvent>
+
+# include <memory>
+
+# include "XGOE_AboutMe.hpp"
 
 # include "LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp"
 # include "LogicParts/jsonUtils/jsonio.hpp"
@@ -44,6 +49,8 @@ private:
 		  return requestResults.responseCode;
 	};
 	
+	void closeEvent(QCloseEvent * event) override;
+	
 	void reset_Model();
 	void init_Model();
 	void init_TreeViewProperty();
@@ -56,8 +63,11 @@ private:
 	JsonIO::Docs configDoc;
 	
 	QStandardItemModel* editor_Model = new QStandardItemModel(this);
+	
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
-    const QString appName = "XG 干员档案编辑器";
+    
+	QString appLanguage;
+    const QString appName = tr("XG 干员档案编辑器");
     
     // NOTICE 彩蛋，不参与任何业务逻辑，相关类和业务无关
     // 新干员追加！你问变量名 SD 和 KT 是啥？ 看右面的构造函数参数！

@@ -155,13 +155,10 @@ namespace{                                                  // Anoymous BEGIN
 					case generalSchema::editType::QComboBox :{
 						QComboBox* comboBox = new QComboBox;
       
-      // BUG 先不管 QComboBox 之后单独给它想一下
-      //乖乖相信自己的解析器
 						const QJsonArray& enumList = config.get(itOf_iP.value().enumLocation).value.toArray();
 						for (const auto enumItem : enumList){
 							if (enumItem.isString()){
 								comboBox->addItem(enumItem.toString());
-								// 我注意到 addItem 函数可以放入数据且只有一种 Role (认为有 Role 机制)，这是个很重要的点
 								continue;
 							}
 							if (enumItem.isDouble()){
@@ -171,6 +168,15 @@ namespace{                                                  // Anoymous BEGIN
 							// 其他情况不管，因为经过分析，布尔值、容器 都没有合理的解释（至少是目前）放入 QComboBox
 						}
 						comboBox->setCurrentIndex(srcObj.value(key).toInt());
+						
+						// 目前情况下，用基于下标的修改就挺好，因为我本来也是用下标表示的原来的值
+						QObject::connect(comboBox, &QComboBox::currentIndexChanged, 
+											comboBox,
+											[containerPath, editorFunc, key](const int nowIdx){
+												editorFunc(QJsonValue(nowIdx), JsonIO::subPath(containerPath, key));
+											}
+										);
+						
 						formLayout->addRow(label, comboBox);
 						break;
 					}
@@ -232,10 +238,12 @@ namespace{                                                  // Anoymous BEGIN
 						break ;
 					}
 					default :{
+
 				// 其他情况就别创建控件了，要么容器要么啥也没有，同时 QLabel 也别留着，赶紧回收掉
 				// 此时 label 还是存在的，但是只是被添加到了表格持有者，而表格持有者是右侧面板，右侧面板的持有者是主窗口
 				// 因此如果不删掉的话就会一直留在主窗口里等到主窗口结束再被删掉，有 Qt 父子管理机制之名但未有其实际，和内存泄漏没本质区别，
 				// 综合考虑，这个 delete 必须写
+
 						delete label;
 						break;
 					}
@@ -283,8 +291,8 @@ namespace EditAreaUI{                                       // EditAreaUI BEGIN
 		if (requestResult.responseCode != JsonIO::Responses::OK){
 			QLabel* errMessage = new QLabel(formHost);
 			errMessage->setAlignment(Qt::Alignment(Qt::AlignHCenter));
-			errMessage->setText(QStringLiteral("容器加载失败，错误码：%1")
-								.arg(int(requestResult.responseCode)));
+			errMessage->setText(QCoreApplication::translate("UI", "容器加载失败，错误码 %1 : %2")
+								.arg(int(requestResult.responseCode)).arg(JsonIO::response_cast(requestResult.responseCode)));
 			form->addRow(errMessage);
 			return;
 		}

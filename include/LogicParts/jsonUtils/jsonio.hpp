@@ -115,6 +115,7 @@ JsonPath subPath(const JsonPath& parentPath, KeyOrIndex subNode);
 
 bool isVisible(const QString& key) ;
 
+const QString response_cast(const Responses& responseCode);
   
 /* NOTE Docs 类使用说明：
  * （风格仿照 Qt 文档）
@@ -189,25 +190,33 @@ bool isVisible(const QString& key) ;
  * 
  * =================================================== END
  */
-class Docs {
+class Docs{
+	
+private:
 
-public:
-	struct dataSet{
-		QJsonValue value = QJsonValue::Undefined;
-		Responses responseCode = Responses::Undefined;
-		// 两个默认值都是未定义，这样要是发现哪里出现了未定义，就知道
-		// 不是状态码没传进去，就是左耳进右耳出了
-	};
+	bool isOK = false;                                         // 默认不应该是 OK 的，因为刚把对象创建出来的时候还没加载文件
+	bool isModified = false;
+	JsonPathSheet pathSheet;
+	QJsonObject rootObj;
 	
 public:
+	struct dataSet{
+	 QJsonValue value = QJsonValue::Undefined;
+	 Responses responseCode = Responses::Undefined;
+   // 两个默认值都是未定义，这样要是发现哪里出现了未定义，就知道
+   // 不是状态码没传进去，就是左耳进右耳出了
+   };
+	
 	inline Docs() = default;                                   // 你要是想做一个默认构造的，也中，允许。记得配合 setRoot 函数
 	explicit Docs(const QString& filePath);
  // 这个函数的作用和构造函数一样，只不过是能随时用的
-	void setRoot(const QString& filePath, Responses* responseCode = nullptr);
+	Responses setRoot(const QString& filePath);
 	
-	inline bool statu() const {
+	inline bool statu() const
+	{
 		return isOK;
 	}
+	
 	inline bool modificationState() const
 	{
 		return isModified;
@@ -218,7 +227,7 @@ public:
 		return pathSheet;
 	}
 	
-	inline QJsonObject rootObject() const                      // 我甚至都不知道我这个 inline 是怎么想起来要加的，但总之不是坏事
+	inline QJsonObject rootObject() const
 	{
 		return rootObj;
 	}
@@ -233,12 +242,6 @@ public:
 	
 	JsonIO::Responses saveTo(const QString& filePath) ;
 	
-	
-private:
-	bool isOK = false;                                         // 默认不应该是 OK 的，因为刚把对象创建出来的时候还没加载文件
-	bool isModified = false;
-	JsonPathSheet pathSheet;
-	QJsonObject rootObj;
 };
 
 Docs findConfig(Docs src_Document, Responses* responseCode = nullptr);

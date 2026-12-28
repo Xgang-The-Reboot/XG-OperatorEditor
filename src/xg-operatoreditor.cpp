@@ -1,8 +1,12 @@
 #include "xg-operatoreditor.hpp"
+
 #include "ui_xg-operatoreditor.h"
+#include "ui_XGOE_AboutMe.h"
+
 #include "LogicParts/editArea_UI.hpp"
 
 #include <QStandardItemModel>
+#include <QMessageBox>
 
 // 构造函数
 XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
@@ -11,7 +15,6 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 {
     editor_UI->setupUi(this);
     this->setWindowTitle(appName);
-    checkDocLoad(Doc);
     init_Model();
     
 	connect(
@@ -27,10 +30,11 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 		editor_UI->act_saveFile, &QAction::triggered, 
 		this, [this](){
 			if(const auto& responseCode = Doc.saveTo(currentPath); responseCode != JsonIO::Responses::OK){
-				this->editor_UI->statusBar->showMessage(QStringLiteral("文件保存失败，状态码 %1 ")
-														.arg(int(responseCode)), 5000);
+				this->editor_UI->statusBar->showMessage(tr("文件保存失败，状态码 %1 : %2")
+															.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode))
+															,5000);
 			}else{
-				this->editor_UI->statusBar->showMessage("文档保存成功", 5000);
+				this->editor_UI->statusBar->showMessage(tr("文档保存成功"), 5000);
 			}
 		}
 	  );
@@ -47,20 +51,35 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 		this, [this](){
 			
 			if (!Doc.statu()){
-				this->editor_UI->statusBar->showMessage( QStringLiteral("当前文件状态异常，不进行导出，您是不是还没有打开文件？"), 3000);
+				this->editor_UI->statusBar->showMessage( tr("当前文件状态异常，不进行导出，您是不是还没有打开文件？"), 3000);
 				return ;
 			}
 			
-			if (const auto responseCode = Doc.saveTo(QFileDialog::getSaveFileName(this, tr("Export file"), QString(), tr("XG-Editor Json (*.json);;SillyTavern card(ComingS∞n) (*.json)")));
+			if (const auto responseCode = Doc.saveTo(
+				QFileDialog::getSaveFileName(
+				this,
+				tr("导出文件"),
+				QString(),
+				tr("XG 编辑器 Json (*.json);;SillyTavern 角色卡(ComingS∞n) (*.json)")));
+				
 				responseCode != JsonIO::Responses::OK)
 			{
-				this->editor_UI->statusBar->showMessage(QStringLiteral("文件导出失败，状态码 %1 ")
-																		.arg(int(responseCode)));
+				this->editor_UI->statusBar->showMessage(tr("文件导出失败, 状态码 %1 : %2")
+															.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode))
+															, 5000);
 			}else{
-				this->editor_UI->statusBar->showMessage("导出成功", 3000);
+				this->editor_UI->statusBar->showMessage(tr("导出成功"), 3000);
 			}
 		}
 	  );
+
+	  connect(editor_UI->act_aboutMe, &QAction::triggered, 
+				this, [this](){
+					auto* aboutMe_UI = new AboutMe(this);
+					aboutMe_UI->setAttribute(Qt::WA_DeleteOnClose);
+					return aboutMe_UI->exec();
+				}
+			);
 }
 
 XG_OperatorEditor::~XG_OperatorEditor(){
@@ -69,7 +88,56 @@ XG_OperatorEditor::~XG_OperatorEditor(){
 	// 彩蛋归彩蛋，内存安全还是要保护一下的
 };
 
+
+void XG_OperatorEditor::closeEvent(QCloseEvent* event)
+{
+	if (!Doc.modificationState()){
+		event->accept();
+		return ;
+	}
 	
+	QMessageBox* questionBox = new QMessageBox(this);
+	questionBox->setText(tr("文件 %1 已经被修改")
+							.arg(currentPath.split(QLatin1Char('/')).last())
+   );
+	questionBox->setInformativeText(tr("是否在退出前进行保存"));
+	questionBox->setStandardButtons(QMessageBox::Save | QMessageBox::Discard | QMessageBox::Cancel);
+	questionBox->setDefaultButton(QMessageBox::Save);
+	int result = questionBox->exec();
+	
+	switch (result){
+		case QMessageBox::Save :{
+			if(const auto responseCode = Doc.saveTo(currentPath);!(responseCode == JsonIO::Responses::OK))
+			{
+				auto waringBox = QMessageBox::warning(this, 
+						tr("保存失败"), 
+						tr("状态码 %1 : %2 ")
+							.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode)), 
+						QMessageBox::Ok | QMessageBox::Discard, 
+						QMessageBox::Ok
+						);
+				if (waringBox == QMessageBox::Ok){
+					event->ignore();
+				}
+				if (waringBox == QMessageBox::Discard){
+					event->accept();
+				}
+				break;
+			}
+			event->accept();
+			break;
+		}
+		case QMessageBox::Discard :{
+			event->accept();
+			break;
+		}
+		case QMessageBox::Cancel :{
+			event->ignore();
+			break;
+		}
+	}
+	
+}
 
 
 void XG_OperatorEditor::reset_Model()
@@ -120,8 +188,7 @@ void XG_OperatorEditor::init_TreeViewProperty()
  
  // 看着晃眼睛，还是关掉吧
 	editor_UI->operatorArchiveIndex->setAlternatingRowColors(false);
-	editor_UI->operatorArchiveIndex->setDragEnabled(true);     // 注意：该属性只能启用条目拖动，具体行为应该编程实现，Qt 也是这么要求的，需要自己重写事件
-	// editor_UI->operatorArchiveIndex->setDragDropMode(QAbstractItemView::InternalMove); // 设置后会出现严重的行为错误
+	editor_UI->operatorArchiveIndex->setDragEnabled(true);
 	editor_UI->operatorArchiveIndex->setAutoScroll(true);
 	editor_UI->operatorArchiveIndex->setAutoExpandDelay(1000);
 	editor_UI->operatorArchiveIndex->setHeaderHidden(true);
@@ -145,13 +212,15 @@ void XG_OperatorEditor::renderProxy(const QModelIndex& item)
 
 void XG_OperatorEditor::loadProxy()
 {
-	currentPath = QFileDialog::getOpenFileName(this, tr("Open json file"),QString(), tr("Json file or config (*.json)"));
+	currentPath = QFileDialog::getOpenFileName(this, tr("打开一个 Json 文档或配置"),
+												QString(), tr("Json 格式的文档或配置文件 (*.json)"));
 	 
 	 // 大肥鱼提醒如果用户取消 QFileDialog 窗口，会返回一个空路径给我们做检查的，刚才没出错是因为不合法的路径会被我的 Json 库挡住不修改原来的对象。
 	if (currentPath.isEmpty()){
 		return ;
 	}
 	 Doc.setRoot(currentPath);
+	 checkDocLoad(Doc);
 	 configDoc = JsonIO::findConfig(Doc);
 	 Doc.refresh();
 	 EditAreaUI::clear(editor_UI->mainEditorView->widget());
@@ -159,13 +228,13 @@ void XG_OperatorEditor::loadProxy()
 	 this->setWindowTitle(QStringLiteral("%1 :: %2").arg(appName).arg(currentPath));
 }
 
-
+// 我怀疑这玩意的意义在哪，因为文档在加载的过程本身就已经完成自检
 void XG_OperatorEditor::checkDocLoad(const JsonIO::Docs& doc) const
 	{
 	 if (doc.statu()){
-		 editor_UI->statusBar->showMessage("文档打开成功", 3000);
+		 editor_UI->statusBar->showMessage(tr("文档打开成功"), 3000);
 	}else{
-		editor_UI->statusBar->showMessage("文档打开失败", 3000);        // 目前只能看有没有错，但是判断不了为什么错，因为路径不存在而打开失败其实是很常见的事情
+		editor_UI->statusBar->showMessage(tr("文档打开失败"), 3000);        // 目前只能看有没有错，但是判断不了为什么错，因为路径不存在而打开失败其实是很常见的事情
 	}
 	}
 

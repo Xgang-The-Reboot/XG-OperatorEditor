@@ -3,6 +3,8 @@ set(CMAKE_AUTORCC ON) # 这个必须在添加可执行文件之前干
 qt_add_executable(xg-operatoreditor
     buildInResources.qrc # qrc 文件也要加入到可执行文件
     main.cpp
+    XGOE_AboutMe.ui
+    XGOE_AboutMe.cpp
     xg-operatoreditor.ui
     xg-operatoreditor.cpp
     LogicParts_src/editArea_UI.cpp

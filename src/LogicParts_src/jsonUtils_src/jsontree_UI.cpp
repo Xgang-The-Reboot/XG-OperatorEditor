@@ -27,7 +27,7 @@ QString titleOf (
             result = QStringLiteral("[%1]").arg(lastNode.index);
         }
 	
-	// 不是数组元素就进翻译体系，这里需要用到配置文件
+	// 不是数组元素就进 Json 翻译体系，这里需要用到配置文件
     }else{
         result = UITree::translate(lastNode.key, UITree::dictFor(path,config));
 	}

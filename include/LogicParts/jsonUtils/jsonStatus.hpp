@@ -1,6 +1,7 @@
 # ifndef JSONSTATUS_HPP
 # define JSONSTATUS_HPP
 
+#include <QMap>
 
 // 处理Json --------------------------------------BEGIN
 namespace JsonIO{
@@ -33,10 +34,9 @@ enum class Responses{
 	Forbbidon = 403,                                           // 访问拒绝
 	NotFound = 404,                                            // 没找到内容，正常情况下，这个应该最常见
 	NotAnObject = 405,                                         // 我自己创造的，因为标准 HTTP 状态码中没有对应或类似的，只能自己造
-	KeyIsAlreadyExist = 406,                                   // 对应的键已经存在，本质上也是程序理解这个请求但是出于安全考虑没有这么做，至少逻辑上还是等于访问拒绝 
+	KeyIsAlreadyExist = 406,                                   // 对应的键已经存在，本质上也是程序理解这个请求但是出于安全考虑没有这么做，至少逻辑上还是等于访问拒绝。在 “新建” 操作上会频繁用到它
 	WrongType = 407, 
 	EmptyLocation = 408, 
-	Unterminited = 416,                                        // 原型是 HTTP 状态码中的请求范围无效
 	OverRecursed = 444,                                        // 密4444达
 	
 	// 5XX 状态码：通常表示遇到了程序内部出现问题，一般不会用到，
@@ -44,7 +44,6 @@ enum class Responses{
 	
 	GoldenGlow = 0xFF0107,                                      // 原型是 HTTP 状态码 的 I'm a teapot ，无意义彩蛋，使用 0xFF 当开头是防止和已有错误码撞上，毕竟以后我可能会发癫真的用上它
 };
-
 
 } // -----------------------------------------------END
 
