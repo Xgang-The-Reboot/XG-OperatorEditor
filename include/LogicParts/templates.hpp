@@ -49,20 +49,15 @@ const itemProperty iP_cast(
 	JsonIO::Responses* responseCode = nullptr
   );
 
-// 要求参数就必须是数组，从源头杜绝传错参数问题（依赖编译器检查）
-const JsonIO::JsonPath path_cast(const QJsonArray anchor, JsonIO::Responses* responseCode = nullptr);
+
 }                                                           // namespace generalSchema END
 
 namespace templates_AK{                                     // templates_AK BEGIN
-// 创建一个通用模板对象，该模板适用于干员 
-//	 主要履历/密录/语音/基建技能/技能/逸闻/潜能提升描述/天赋文本 档案
 QJsonObject createGeneralObj();
 
-// 创建一个适用于 晋升编辑器 的模板对象
 QJsonObject createPromotionObj();
 QJsonObject createPromotionNeedObj();
 
-// 创建一个适用于 干员模组编辑器 的模板对象，注意 Module 是不带 s 的 单数形式
 QJsonObject createOperatorModuleObj();
 }                                                           // templates_AK END
 

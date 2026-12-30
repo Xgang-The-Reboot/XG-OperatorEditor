@@ -54,9 +54,11 @@ private:
 	void reset_Model();
 	void init_Model();
 	void init_TreeViewProperty();
+	
+	void exportProxy();
 	void renderProxy(const QModelIndex& item);
 	void loadProxy();
-	void checkDocLoad(const JsonIO::Docs& doc) const;
+	void setButtonPropertyProxy(const QModelIndex& index);
 	
 	QString currentPath;
     JsonIO::Docs Doc;
@@ -66,11 +68,15 @@ private:
 	
     const std::unique_ptr<Ui::XG_OperatorEditor> editor_UI;
     
-	QString appLanguage;
-    const QString appName = tr("XG 干员档案编辑器");
+	QString appLanguage;                                       // 应用程序语言
+    const QString appName = tr("XG 干员档案编辑器");               // 应用程序名称
     
+// 程序发布代号（不怕被人笑话说是）：基本上是我开发阶段的生活写照，极度抽象化
+//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>//
+    const QString ReleaseCode = tr("Kasane Teto Vayaging in Star Dust Scene");//
+//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<//
     // NOTICE 彩蛋，不参与任何业务逻辑，相关类和业务无关
-    // 新干员追加！你问变量名 SD 和 KT 是啥？ 看右面的构造函数参数！
+    // 新干员追加！
     // 已经在析构函数中添加好删除了
     const OPERATOR * char_sd_0000 = new OPERATOR("StarDust", 6);
     //                                            ^^^^^^^^ 非官方个人翻译，？？？？根本没给官方译名

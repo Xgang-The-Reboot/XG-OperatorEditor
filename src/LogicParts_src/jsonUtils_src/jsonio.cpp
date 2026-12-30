@@ -549,6 +549,45 @@ const QString JsonIO::response_cast(const Responses& responseCode)
 	return QCoreApplication::translate("JsonIO", "未定义/未知错误");
 }
 
+const JsonPath JsonIO::arrayToPath(const QJsonArray& anchor, JsonIO::Responses* responseCode)
+{
+	JsonIO::JsonPath result;
+
+		if (!anchor.isEmpty()){
+			for (const auto& node : anchor){
+				if (node.isString()){
+					result.append(JsonIO::PathNode::fromKey(node.toString()));
+				}else if (node.isDouble()){
+					int idx = node.toInt();
+					if (idx < 0){
+						if (responseCode){
+							*responseCode = JsonIO::Responses::BadRequest;
+					}
+					result.clear();
+					return result;
+					}
+					result.append(JsonIO::PathNode::fromIndex(node.toInt()));
+				}else{
+		// 出现其他内容可以断定是锚点写错了，报错并清空已搭建的路径
+					if (responseCode){
+						*responseCode = JsonIO::Responses::BadRequest;
+					}
+					result.clear();
+					return result;
+				}
+			}
+		}else{
+			if (responseCode){
+				*responseCode = JsonIO::Responses::BadRequest;
+			}
+				return result;
+		}
+		if (responseCode){
+			*responseCode = JsonIO::Responses::OK;
+		}
+		return result;
+}
+
 
 
 
@@ -645,6 +684,18 @@ JsonIO::Responses JsonIO::Docs::saveTo ( const QString& filePath )
 	isModified = false;
 	return responseCode;
 }
+
+// 行为和 saveTo 一样，区别仅仅在于不会修改标记
+JsonIO::Responses JsonIO::Docs::exportTo(const QString& filePath)
+{
+	Responses responseCode;
+	JsonIO::saveTo(filePath, rootObj, &responseCode);
+	if (responseCode != Responses::OK){
+		return responseCode;
+	}
+	return responseCode;
+}
+
 
 
 // NOTICE 该函数目前是实验性的，目前已经完成了理论验证

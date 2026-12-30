@@ -34,6 +34,17 @@ QString titleOf (
 	return result;
 }
 
+const QStringList pathToStringList(const JsonIO::JsonPath& path){
+	QStringList result;
+	for (const auto& node : path){
+		if (node.type == JsonIO::PathType::index){
+			continue;
+		}
+		result.append(node.key);
+	}
+	return result;
+}
+
 }                                                           // Anoymous END
 
 
@@ -102,7 +113,7 @@ QHash<JsonIO::JsonPath, JsonIO::JsonPathSheet> makeChildPathTable (
 }
 
 const QHash<QString, generalSchema::itemProperty> dictFor(
-	const JsonIO::JsonPath& pathOfFile,
+	const JsonIO::JsonPath& pathOfDoc,
 	const JsonIO::Docs& usingConfig,
 	JsonIO::Responses* responseCode
   ){
@@ -119,11 +130,11 @@ const QHash<QString, generalSchema::itemProperty> dictFor(
 	}
 	
 	// 数组元素分支和空路径，使用默认通用表
-	if ( pathOfFile.isEmpty() || pathOfFile.last().type == PathType::index){
+	if ( pathOfDoc.isEmpty() || pathOfDoc.last().type == PathType::index){
 		return generalResult;
 	}else{
 		QStringList pathNodesOfConfig;
-		for (const auto& node : pathOfFile)
+		for (const auto& node : pathOfDoc)
 		{
 			if (node.type == PathType::index){
 				continue;
@@ -145,7 +156,7 @@ const QHash<QString, generalSchema::itemProperty> dictFor(
 					auto temp_iP = generalSchema::iP_cast(it);
 					
 					if (it.key() == QStringLiteral(".self")){               // 进行 .self 占位替换以兼容 titleOf
-						temp_iP.key = pathOfFile.last().key;
+						temp_iP.key = pathOfDoc.last().key;
 					}
 					
 					result[temp_iP.key] = temp_iP;
@@ -179,5 +190,61 @@ const QString& src_text
 	 }
 	return translation;
   }
+  
+  
+// 大肥鱼提到“要保安全，必须要进行精确匹配，而不能使用继承模式”，这个不麻烦，
+// NOTE 因为之前“偷懒”的忽略数组下标这个行为在这里帮了大忙
+bool containsNewArrayItem(const JsonIO::Docs& doc, const JsonIO::Docs& config, const JsonIO::JsonPath& locationOfDoc)
+{
+	if (!config.statu() || locationOfDoc.isEmpty()){
+		return false;
+	}
+	const QJsonObject& newValue_s = config.get({JsonIO::PathNode::fromKey(QStringLiteral("newValues"))}).value.toObject();
+	QStringList locationStringList = pathToStringList(locationOfDoc);
 
+	if( newValue_s.contains(locationStringList.join(QLatin1Char('/'))) ){
+		return doc.get(locationOfDoc).value.isArray() || doc.get(locationOfDoc.mid(0, locationOfDoc.size()-1)).value.isArray();
+	}
+	
+	return false;
+}
+
+QJsonValue getNewArrayValue(const JsonIO::Docs& config, const JsonIO::JsonPath& locationOfDoc)
+{
+	if (!config.statu()){
+		return QJsonValue();                                      // 如果配置状态不正常，就返回一个默认构造，这也是 Qt 常做的
+	}
+
+	const QJsonObject& newValue_s = config.get({JsonIO::PathNode::fromKey(QStringLiteral("newValues"))}).value.toObject();
+	QStringList locationStringList = pathToStringList(locationOfDoc);
+	
+	if (const QString l = locationStringList.join(QLatin1Char('/')); newValue_s.contains(l)){
+		return newValue_s.value(l);
+	}
+	
+	return QJsonValue();                                       // 如果找不到，照样返回默认构造
+
+}
+
+
+
+JsonIO::Responses addNewArrayItem(JsonIO::Docs& Doc, const JsonIO::Docs& config, const JsonIO::JsonPath& location_ToArrayOfDoc)
+{
+	if ((!Doc.statu()) || !(config.statu())){
+		return JsonIO::Responses::NotFound;
+	}
+	
+	// 这里敢写这么简单的判定的前提是 containsNewArrayItem 的正确执行，这就是分工明确的意义：我不需要考虑那么麻烦的事情，我只需要做好我自己的事情就行
+	if (containsNewArrayItem(Doc, config, location_ToArrayOfDoc)){
+		if (location_ToArrayOfDoc.last().type == JsonIO::PathType::index){
+			return Doc.add("", getNewArrayValue(config, location_ToArrayOfDoc), location_ToArrayOfDoc.mid(0, location_ToArrayOfDoc.size()-1)).responseCode;
+		}else{
+			return Doc.add("", getNewArrayValue(config, location_ToArrayOfDoc), location_ToArrayOfDoc).responseCode;
+		}
+	}
+	
+	return JsonIO::Responses::NotFound;
+}
+
+  
 }                                                           // UITree END

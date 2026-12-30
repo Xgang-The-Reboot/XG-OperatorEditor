@@ -12,7 +12,8 @@
 
 /*---------------------------------------------------------------------*\
  * 文档声明：                                                            *
- * 本源码及配套 .cpp 源码依据名称规范是专门用于建立树视图（主页面左方树状导航栏）的 *
+ * 本源码及配套 .cpp 源码依据名称规范是专门用于建立/操作树视图                  *
+ * （主页面左方树状导航栏）的                                               *
  * 关于右侧编辑区，则由 editArea 管理                                       *
  *                                                                      *
  * 至于控件创建放在 editArea 模块中                                        *
@@ -36,16 +37,17 @@ namespace UITree{                                               // Ui BEGIN
 
 	QHash< JsonIO::JsonPath, JsonIO::JsonPathSheet > makeChildPathTable ( const JsonIO::JsonPathSheet& pathSheet, const QJsonValue& rootValue );
 	
-	const QHash<QString, generalSchema::itemProperty> dictFor(
-		const JsonIO::JsonPath& pathOfFile,
-		const JsonIO::Docs& usingConfig,
-		JsonIO::Responses* responseCode = nullptr
-	);
+	const QHash< QString, generalSchema::itemProperty > dictFor(const JsonIO::JsonPath& pathOfDoc, const JsonIO::Docs& usingConfig, JsonIO::Responses* responseCode = nullptr);
 	
 	QString translate(
 		const QString& src_text
 	, const QHash<QString, generalSchema::itemProperty>& dictionary 
 	);
+
+	bool containsNewArrayItem(const JsonIO::Docs& doc, const JsonIO::Docs& config , const JsonIO::JsonPath& locationOfDoc);
+	QJsonValue getNewArrayValue(const JsonIO::Docs& config, const JsonIO::JsonPath& locationOfDoc);
+	
+	JsonIO::Responses addNewArrayItem(JsonIO::Docs& Doc, const JsonIO::Docs& config, const JsonIO::JsonPath& location_ToArrayOfDoc);
 
 	
 }                                                           // END

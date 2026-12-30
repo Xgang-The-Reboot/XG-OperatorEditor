@@ -501,5 +501,63 @@
                 "translation": "条目标题"
             }
         }
+    },
+    "newValues" : {
+        "Operator/File/Story/Main" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/File/Story/Operator_Record" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/File/Dialogue" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/File/Trivia" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/Stronghold_Protocol/Alliances" : {
+            "name" : "",
+            "text" : ""
+        },
+        "Operator/Skill" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/Base_Skills" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/Talent" : {
+            "title" : "",
+            "text" : ""
+        },
+        "Operator/Promotion" :{
+            "title" : "",
+            "text" : "",
+            "materials" : 
+            [
+                {
+                    "name" : "",
+                    "need" : 0
+                }
+            ]
+        },
+        "Operator/Promotion/materials" : {
+            "name" : "",
+            "need" : 0
+        },
+        "Operator/Operator_Modules" : {
+            "title" : "",
+            "text" : "",
+            "story" : ""
+        },
+        "Operator/Potential" : {
+            "title" : "",
+            "text" : ""
+        }
     }
 }

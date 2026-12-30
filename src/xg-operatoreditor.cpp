@@ -24,12 +24,16 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
    , &XG_OperatorEditor::renderProxy
   );
 
-// 目前的测试用函数还没有很好的利用状态码机制，一是我自己太草率，把 responseCode 作为可选项，
-// 二也是我还没做好状态码展示机制，准备写一个 responseCode_cast() 函数
+// 目前的测试用函数还没有很好的利用状态码机制，一是我自己太草率，把 responseCode 作为可选项
 	connect(
 		editor_UI->act_saveFile, &QAction::triggered, 
 		this, [this](){
-			if(const auto& responseCode = Doc.saveTo(currentPath); responseCode != JsonIO::Responses::OK){
+	  
+	  // 文档不正常就禁止保存，通常情况下，这只有可能是因为……你还没打开文件
+			if (!Doc.statu()){
+				return ;
+			}
+			if (const auto& responseCode = Doc.saveTo(currentPath); responseCode != JsonIO::Responses::OK){
 				this->editor_UI->statusBar->showMessage(tr("文件保存失败，状态码 %1 : %2")
 															.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode))
 															,5000);
@@ -38,7 +42,7 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 			}
 		}
 	  );
-
+	  
 	connect(
 		editor_UI->act_openFile, &QAction::triggered, 
 		this, &XG_OperatorEditor::loadProxy);
@@ -48,38 +52,30 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 	// QFileDialog 中有很多可选参数，值得学习一番
 	connect(
 		editor_UI->act_export, &QAction::triggered, 
-		this, [this](){
-			
-			if (!Doc.statu()){
-				this->editor_UI->statusBar->showMessage( tr("当前文件状态异常，不进行导出，您是不是还没有打开文件？"), 3000);
-				return ;
-			}
-			
-			if (const auto responseCode = Doc.saveTo(
-				QFileDialog::getSaveFileName(
-				this,
-				tr("导出文件"),
-				QString(),
-				tr("XG 编辑器 Json (*.json);;SillyTavern 角色卡(ComingS∞n) (*.json)")));
-				
-				responseCode != JsonIO::Responses::OK)
-			{
-				this->editor_UI->statusBar->showMessage(tr("文件导出失败, 状态码 %1 : %2")
-															.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode))
-															, 5000);
-			}else{
-				this->editor_UI->statusBar->showMessage(tr("导出成功"), 3000);
-			}
-		}
-	  );
+		this, &XG_OperatorEditor::exportProxy );
 
-	  connect(editor_UI->act_aboutMe, &QAction::triggered, 
+	  // 启动关于我 对话框
+	connect(editor_UI->act_aboutMe, &QAction::triggered, 
 				this, [this](){
 					auto* aboutMe_UI = new AboutMe(this);
 					aboutMe_UI->setAttribute(Qt::WA_DeleteOnClose);
 					return aboutMe_UI->exec();
 				}
 			);
+
+			// 进行是否应该启用增删按钮
+	connect(editor_UI->operatorArchiveIndex->selectionModel(), &QItemSelectionModel::currentChanged, 
+				this, &XG_OperatorEditor::setButtonPropertyProxy);
+	
+	// 新增并增量更新树状视图
+	connect(editor_UI->createNewButton, &QPushButton::clicked, 
+			editor_UI->dock_TreeView, [this](){
+					const auto path = editor_UI->operatorArchiveIndex->currentIndex().data(UITree::PathRole).value<JsonIO::JsonPath>();
+					UITree::addNewArrayItem(Doc, configDoc, path);
+					// 这里是增量更新函数，但是目前还没写
+				}
+			);
+	
 }
 
 XG_OperatorEditor::~XG_OperatorEditor(){
@@ -142,6 +138,10 @@ void XG_OperatorEditor::closeEvent(QCloseEvent* event)
 
 void XG_OperatorEditor::reset_Model()
 {
+	
+	// const auto idx = QPersistentModelIndex(editor_UI->operatorArchiveIndex->currentIndex());
+	// 不行，下面的批量删除代码就已经明确了其工作是重
+	
 	if(editor_Model->rowCount() > 0){
 		editor_Model->removeRows(0, editor_Model->rowCount());    // 怪哦，模型倒是提供了批量删除
 	}
@@ -156,6 +156,8 @@ void XG_OperatorEditor::reset_Model()
    , {}
    , Hash_Of_ChildPaths
    );
+
+	init_TreeViewProperty();
 }
 
 void XG_OperatorEditor::init_Model()
@@ -185,16 +187,39 @@ void XG_OperatorEditor::init_TreeViewProperty()
 	editor_UI->operatorArchiveIndex->setAnimated(true);
 	editor_UI->operatorArchiveIndex->setExpandsOnDoubleClick(true);
 	editor_UI->operatorArchiveIndex->setSelectionMode(QAbstractItemView::ExtendedSelection);
- 
- // 看着晃眼睛，还是关掉吧
-	editor_UI->operatorArchiveIndex->setAlternatingRowColors(false);
+	editor_UI->operatorArchiveIndex->setContextMenuPolicy(Qt::ContextMenuPolicy::NoContextMenu);		//暂时关闭右键菜单，因为我不清楚有什么进阶作用
+	editor_UI->operatorArchiveIndex->setAlternatingRowColors(false);		// 交叉颜色看着晃眼睛，还是关掉吧
 	editor_UI->operatorArchiveIndex->setDragEnabled(true);
 	editor_UI->operatorArchiveIndex->setAutoScroll(true);
 	editor_UI->operatorArchiveIndex->setAutoExpandDelay(1000);
 	editor_UI->operatorArchiveIndex->setHeaderHidden(true);
 }
 
-// 开一个代理函数，因为直接把 EditAreaUI 的 render 函数带过来根本没法用，这个代理函数用于适配 connect
+
+void XG_OperatorEditor::exportProxy()
+{
+	 if (!Doc.statu()){
+	  return ;
+	}
+
+	 if (const auto responseCode = Doc.exportTo(
+		QFileDialog::getSaveFileName(
+		this,
+		tr("导出文件"),
+		QString(),
+		tr("XG 编辑器 Json (*.json);;SillyTavern 角色卡(ComingS∞n) (*.json)")));
+
+		responseCode != JsonIO::Responses::OK)
+	{
+		this->editor_UI->statusBar->showMessage(tr("文件导出失败, 状态码 %1 : %2")
+				.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode))
+				, 5000);
+	}else{
+		this->editor_UI->statusBar->showMessage(tr("导出成功"), 3000);
+	}
+}
+
+
 void XG_OperatorEditor::renderProxy(const QModelIndex& item)
 {
 	// 大肥鱼指出在重建模型的时候会发出一个非法的条目，用这个来接受暗号防止把程序弄崩溃
@@ -219,24 +244,61 @@ void XG_OperatorEditor::loadProxy()
 	if (currentPath.isEmpty()){
 		return ;
 	}
-	 Doc.setRoot(currentPath);
-	 checkDocLoad(Doc);
-	 configDoc = JsonIO::findConfig(Doc);
-	 Doc.refresh();
-	 EditAreaUI::clear(editor_UI->mainEditorView->widget());
-	 this->init_Model();
-	 this->setWindowTitle(QStringLiteral("%1 :: %2").arg(appName).arg(currentPath));
+	
+	// 之后不做检查是因为 Qt 已经在门口就帮忙做好检查了，各种常见原因不必操心
+	// 把 checkDocLoad 的函数删掉并再次输出进行了简单增强
+	if(const auto responseCode = Doc.setRoot(currentPath);responseCode == JsonIO::Responses::OK){
+		 editor_UI->statusBar->showMessage(tr("文档加载成功"), 3000);
+	}else{
+		editor_UI->statusBar->showMessage(tr("文档加载失败，状态码 %1 : %2")
+											.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode)), 3000);
+	}
+	 
+	configDoc = JsonIO::findConfig(Doc);
+	Doc.refresh();
+	EditAreaUI::clear(editor_UI->mainEditorView->widget());
+	
+	editor_UI->createNewButton->setDisabled(true);
+	editor_UI->deleteButton->setDisabled(true);
+	editor_UI->act_saveFile->setDisabled(false);
+	editor_UI->act_export->setDisabled(false);
+	
+	this->init_Model();
+	this->setWindowTitle(QStringLiteral("%1 :: %2").arg(appName).arg(currentPath));
 }
 
-// 我怀疑这玩意的意义在哪，因为文档在加载的过程本身就已经完成自检
-void XG_OperatorEditor::checkDocLoad(const JsonIO::Docs& doc) const
-	{
-	 if (doc.statu()){
-		 editor_UI->statusBar->showMessage(tr("文档打开成功"), 3000);
+void XG_OperatorEditor::setButtonPropertyProxy(const QModelIndex& index)
+{
+	 if (!index.isValid()){
+	  return ;
+	}
+	 if (!configDoc.statu()){
+	  this->editor_UI->createNewButton->setToolTip(tr("当前尚未打开配置文件"));
+	  this->editor_UI->deleteButton->setToolTip(tr("当前尚未打开配置文件"));
+	  this->editor_UI->createNewButton->setDisabled(true);
+	  this->editor_UI->deleteButton->setDisabled(true);
+	  return ;
+	}
+	 const JsonIO::JsonPath& path = index.data(UITree::PathRole).value<JsonIO::JsonPath>();
+
+	 if (!UITree::containsNewArrayItem(Doc, configDoc, path)){
+	  this->editor_UI->createNewButton->setDisabled(true);
+	  this->editor_UI->deleteButton->setDisabled(true);
+	  this->editor_UI->createNewButton->setToolTip(tr("当前未从配置文件中找到到对应的 newValue "));
+	  this->editor_UI->deleteButton->setToolTip(tr("当前未从配置文件中找到到对应的 newValue"));
+	  this->editor_UI->deleteButton->setWhatsThis(tr("当前未从配置文件中找到到对应的 newValue，\n为保护文档安全，禁用了删除，\n您可以在配置中的\"newValues\" 进行增删模板新条目"));
 	}else{
-		editor_UI->statusBar->showMessage(tr("文档打开失败"), 3000);        // 目前只能看有没有错，但是判断不了为什么错，因为路径不存在而打开失败其实是很常见的事情
-	}
-	}
+	 this->editor_UI->createNewButton->setDisabled(false);
+	 this->editor_UI->deleteButton->setDisabled(false);
+	 this->editor_UI->createNewButton->setToolTip(tr("创建一个新的条目"));
+	 this->editor_UI->deleteButton->setToolTip(tr("删除该条目"));
+   }
+
+   // 删除要单独判断，只有数组元素才能进删除，不管是否有模板新量？
+   // 我认为大肥鱼的这个选择不正确，既然没有模板新量，那么最好一块把删除禁止。
+   // 啊你说不是有撤销吗？去你妈的！鬼知道会出什么意外
+   // 保护文档安全，所以设计只有有模板新建才能允许删除
+}
 
 
 #include "moc_xg-operatoreditor.cpp"

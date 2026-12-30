@@ -116,6 +116,10 @@ JsonPath subPath(const JsonPath& parentPath, KeyOrIndex subNode);
 bool isVisible(const QString& key) ;
 
 const QString response_cast(const Responses& responseCode);
+
+// 要求参数就必须是数组，从源头杜绝传错参数问题（依赖编译器检查）
+const JsonPath arrayToPath(const QJsonArray& anchor, JsonIO::Responses* responseCode = nullptr);
+
   
 /* NOTE Docs 类使用说明：
  * （风格仿照 Qt 文档）
@@ -241,6 +245,7 @@ public:
 	dataSet replace(const QJsonValue& whatValue, const JsonPath& toWhere);
 	
 	JsonIO::Responses saveTo(const QString& filePath) ;
+	JsonIO::Responses exportTo(const QString& filePath);
 	
 };
 
