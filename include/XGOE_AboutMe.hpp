@@ -23,6 +23,8 @@ public:
 	explicit AboutMe(QWidget* parent = nullptr);
 	~AboutMe() override;
 	
+	void injectText(const QString& text);
+	
 private:
 	const std::unique_ptr<Ui::aboutMe_ui> aboutMe_UI;
 };

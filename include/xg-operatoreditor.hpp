@@ -48,13 +48,16 @@ private:
 		  const JsonIO::Docs::dataSet requestResults = Doc.replace(what, toWhere);
 		  return requestResults.responseCode;
 	};
-	
+	// 重写的函数
 	void closeEvent(QCloseEvent * event) override;
 	
+	// 初始化函数
 	void reset_Model();
 	void init_Model();
 	void init_TreeViewProperty();
+	void init_UIProperty();
 	
+	// 槽代理函数
 	void exportProxy();
 	void renderProxy(const QModelIndex& item);
 	void loadProxy();
@@ -72,9 +75,9 @@ private:
     const QString appName = tr("XG 干员档案编辑器");               // 应用程序名称
     
 // 程序发布代号（不怕被人笑话说是）：基本上是我开发阶段的生活写照，极度抽象化
-//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>//
-    const QString ReleaseCode = tr("Kasane Teto Vayaging in Star Dust Scene");//
-//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<//
+//>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>//
+    const QString ReleaseCode = tr("Kasane Teto Vayaging in Star Dust\nVersion 0.1.0");  //
+//<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<//
     // NOTICE 彩蛋，不参与任何业务逻辑，相关类和业务无关
     // 新干员追加！
     // 已经在析构函数中添加好删除了

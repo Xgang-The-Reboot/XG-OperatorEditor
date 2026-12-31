@@ -82,10 +82,11 @@ bool saveTo (
   , Responses* responseCode = nullptr
   );
 
-// 把 goJson 函数打包成一个最少只需要一个 根对象 参数的刷新原始数据函数，
-JsonPathSheet refreshRawData(
+// 把 goJson 函数打包成一个最少只需要一个 根对象 参数的刷新原始表函数
+JsonPathSheet refreshPathSheet(
 	const QJsonValue& rootV
   , Responses* err = nullptr
+  , JsonPath nowPath = {}
   );
 
 QJsonValue valueAt ( const QJsonValue& srcValue, const JsonPath& location, Responses* responseCode = nullptr );

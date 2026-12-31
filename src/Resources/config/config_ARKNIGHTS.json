@@ -504,39 +504,39 @@
     },
     "newValues" : {
         "Operator/File/Story/Main" : {
-            "title" : "",
+            "title" : "新档案",
             "text" : ""
         },
         "Operator/File/Story/Operator_Record" : {
-            "title" : "",
+            "title" : "新密录",
             "text" : ""
         },
         "Operator/File/Dialogue" : {
-            "title" : "",
+            "title" : "新语音",
             "text" : ""
         },
         "Operator/File/Trivia" : {
-            "title" : "",
+            "title" : "新逸闻",
             "text" : ""
         },
         "Operator/Stronghold_Protocol/Alliances" : {
-            "name" : "",
+            "name" : "新盟约效果",
             "text" : ""
         },
         "Operator/Skill" : {
-            "title" : "",
+            "title" : "新技能",
             "text" : ""
         },
         "Operator/Base_Skills" : {
-            "title" : "",
+            "title" : "新基建技能",
             "text" : ""
         },
         "Operator/Talent" : {
-            "title" : "",
+            "title" : "新天赋",
             "text" : ""
         },
         "Operator/Promotion" :{
-            "title" : "",
+            "title" : "新晋升",
             "text" : "",
             "materials" : 
             [
@@ -547,16 +547,16 @@
             ]
         },
         "Operator/Promotion/materials" : {
-            "name" : "",
+            "name" : "新晋升材料",
             "need" : 0
         },
         "Operator/Operator_Modules" : {
-            "title" : "",
+            "title" : "新模组",
             "text" : "",
             "story" : ""
         },
         "Operator/Potential" : {
-            "title" : "",
+            "title" : "新潜能提升",
             "text" : ""
         }
     }

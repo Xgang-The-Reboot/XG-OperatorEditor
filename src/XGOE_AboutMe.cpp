@@ -11,4 +11,10 @@ AboutMe::AboutMe(QWidget* parent)
 
 AboutMe::~AboutMe() = default;
 
+void AboutMe::injectText(const QString& text)
+{
+  aboutMe_UI->diaplayer->append(text);
+}
+
+
 #include "moc_XGOE_AboutMe.cpp"

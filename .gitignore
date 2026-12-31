@@ -1,8 +1,8 @@
 AgentFiles/
 build/
 DesignMaterials/
-.kdev4/
-ExampleSave.json
+*.kdev4
+*.json
 
 # 这个是我设置的文件夹图标，给我本地用的，不放出来
 src/Resources/.directory

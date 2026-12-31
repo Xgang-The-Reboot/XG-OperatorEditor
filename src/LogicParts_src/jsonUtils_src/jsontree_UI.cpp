@@ -51,12 +51,16 @@ const QStringList pathToStringList(const JsonIO::JsonPath& path){
 namespace UITree{                                           // UITree BEGIN
 
 void makeModel(
-	QStandardItem* parentItem,
+	QStandardItem* parentItem,                                 // 这里给进去的是一个条目，所以拥有局部重建的能力
 	QJsonValue rootValue,
 	const JsonIO::Docs& config,
 	const JsonIO::JsonPath& parentPath,
 	const QHash< JsonIO::JsonPath,JsonIO::JsonPathSheet >& relativeHashTable)
 {
+	if (!parentItem){
+		return;  
+	}
+	
 	const auto& it = relativeHashTable.constFind(parentPath);  // 寻找孩子
 	
 	if (it != relativeHashTable.constEnd()){                   // 如果能找到就正常继续
@@ -84,7 +88,6 @@ void makeModel(
 	
 			childItem->setData(QVariant::fromValue(childPath), PathRole);
 			parentItem->appendRow(childItem);
-			// 本来想着按照 KindRole 给左侧树状视图加标记做高亮，但是显然现在的核心功能用不到这个，先占个位置
 			makeModel(childItem,rootValue,config, childPath, relativeHashTable);
 		}
 	}
@@ -177,6 +180,51 @@ const QHash<QString, generalSchema::itemProperty> dictFor(
 	return result;
 };
 
+
+JsonIO::Responses updateModel(QStandardItemModel* model, const QModelIndex& index, JsonIO::Docs& doc, const JsonIO::Docs& config)
+{
+	if (!index.isValid()){
+		return JsonIO::Responses::BadRequest;
+	}
+	JsonIO::JsonPath parentPath = model->itemFromIndex(index)->data(PathRole).value<JsonIO::JsonPath>();
+	QModelIndex parentIndex;
+	
+	if (parentPath.last().type == JsonIO::PathType::index){
+		parentIndex = index.parent();
+	}else{
+		parentIndex = index;
+	}
+	
+	if (!parentIndex.isValid()){
+		return JsonIO::Responses::BadRequest;
+	}
+	
+	QStandardItem* parentItem = model->itemFromIndex(parentIndex);
+	parentPath = parentItem->data(PathRole).value<JsonIO::JsonPath>();
+	
+	
+	if (const auto responseCode = doc.refresh();responseCode != JsonIO::Responses::OK){
+		return responseCode;
+	}
+	
+	// 局部重建也是重建，所以需要把这个局部全删除
+	if (parentItem->rowCount()>0){
+		parentItem->removeRows(0, parentItem->rowCount());
+	}
+	
+	// 必须使用绝对路径，唯一可以是相对的只有 parentItem (用来确定应该挂在什么上) 和 parentPath (用来确定查表起点)
+	makeModel(
+		parentItem, 
+		doc.rootObject(),
+		config ,
+		parentPath, 
+		makeChildPathTable(doc.fullPathSheet(), doc.rootObject())
+	  );
+
+	return JsonIO::Responses::OK;
+}
+
+
 // 用来获取标题的，是 makeModel 的附属函数
 QString translate(
 const QString& src_text
@@ -184,16 +232,15 @@ const QString& src_text
 ){
 	QString translation;
 	if (dictionary.contains(src_text)){
-	 translation = dictionary.constFind(src_text).value().title;
-   }else{
-	   translation = src_text;
-	 }
+		translation = dictionary.constFind(src_text).value().title;
+	}else{
+		translation = src_text;
+	}
 	return translation;
   }
   
   
-// 大肥鱼提到“要保安全，必须要进行精确匹配，而不能使用继承模式”，这个不麻烦，
-// NOTE 因为之前“偷懒”的忽略数组下标这个行为在这里帮了大忙
+// 进行精确匹配保证文档安全
 bool containsNewArrayItem(const JsonIO::Docs& doc, const JsonIO::Docs& config, const JsonIO::JsonPath& locationOfDoc)
 {
 	if (!config.statu() || locationOfDoc.isEmpty()){
@@ -226,15 +273,13 @@ QJsonValue getNewArrayValue(const JsonIO::Docs& config, const JsonIO::JsonPath& 
 
 }
 
-
-
 JsonIO::Responses addNewArrayItem(JsonIO::Docs& Doc, const JsonIO::Docs& config, const JsonIO::JsonPath& location_ToArrayOfDoc)
 {
 	if ((!Doc.statu()) || !(config.statu())){
 		return JsonIO::Responses::NotFound;
 	}
 	
-	// 这里敢写这么简单的判定的前提是 containsNewArrayItem 的正确执行，这就是分工明确的意义：我不需要考虑那么麻烦的事情，我只需要做好我自己的事情就行
+	// containsNewArrayItem 已经把主要的检查工作做完了，这里只需要添加
 	if (containsNewArrayItem(Doc, config, location_ToArrayOfDoc)){
 		if (location_ToArrayOfDoc.last().type == JsonIO::PathType::index){
 			return Doc.add("", getNewArrayValue(config, location_ToArrayOfDoc), location_ToArrayOfDoc.mid(0, location_ToArrayOfDoc.size()-1)).responseCode;
@@ -245,6 +290,23 @@ JsonIO::Responses addNewArrayItem(JsonIO::Docs& Doc, const JsonIO::Docs& config,
 	
 	return JsonIO::Responses::NotFound;
 }
+
+JsonIO::Responses removeArrayItem(JsonIO::Docs& Doc,const JsonIO::JsonPath& location_ToArrayItemOfDoc)
+{
+	if (const auto rC = Doc.remove(location_ToArrayItemOfDoc).responseCode;rC != JsonIO::Responses::OK){
+		qDebug() << "删除失败 " 
+				 << int(rC);
+		return rC;
+	}
+	if (const auto rC = Doc.refresh(); rC != JsonIO::Responses::OK){
+		qDebug() << "文档刷新失败"
+				 << int(rC);
+		return rC;
+	}
+	
+	return JsonIO::Responses::OK;
+}
+
 
   
 }                                                           // UITree END

@@ -329,9 +329,8 @@ JsonIO::PathNode JsonIO::PathNode::fromIndex (const int setIndex )
 	return node;
 }
 
-JsonIO::JsonPathSheet JsonIO::refreshRawData(const QJsonValue& rootV, Responses* err){
+JsonIO::JsonPathSheet JsonIO::refreshPathSheet(const QJsonValue& rootV, Responses* err, JsonPath nowPath){
 	JsonIO::JsonPathSheet pathSheet;
-	JsonIO::JsonPath nowPath;
 	if(goJson(rootV, nowPath, pathSheet)){
 		if(err){
 			*err = Responses::OK;
@@ -607,7 +606,7 @@ JsonIO::Docs::Docs(const QString& filePath){
 JsonIO::Responses JsonIO::Docs::refresh()
 {
 	 JsonIO::Responses responseCode;
-	 pathSheet = refreshRawData(rootObj, &responseCode);
+	 pathSheet = refreshPathSheet(rootObj, &responseCode);
 	 return responseCode;
 }
 

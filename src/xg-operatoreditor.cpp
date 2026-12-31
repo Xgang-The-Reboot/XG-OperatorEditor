@@ -16,6 +16,7 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
     editor_UI->setupUi(this);
     this->setWindowTitle(appName);
     init_Model();
+    init_UIProperty();
     
 	connect(
 	 editor_UI->operatorArchiveIndex->selectionModel()
@@ -24,7 +25,6 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
    , &XG_OperatorEditor::renderProxy
   );
 
-// 目前的测试用函数还没有很好的利用状态码机制，一是我自己太草率，把 responseCode 作为可选项
 	connect(
 		editor_UI->act_saveFile, &QAction::triggered, 
 		this, [this](){
@@ -59,6 +59,7 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 				this, [this](){
 					auto* aboutMe_UI = new AboutMe(this);
 					aboutMe_UI->setAttribute(Qt::WA_DeleteOnClose);
+					aboutMe_UI->injectText(ReleaseCode);                   // 注入发布代号和程序版本
 					return aboutMe_UI->exec();
 				}
 			);
@@ -67,12 +68,48 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 	connect(editor_UI->operatorArchiveIndex->selectionModel(), &QItemSelectionModel::currentChanged, 
 				this, &XG_OperatorEditor::setButtonPropertyProxy);
 	
-	// 新增并增量更新树状视图
+			// 新增 并增量更新树状视图
 	connect(editor_UI->createNewButton, &QPushButton::clicked, 
 			editor_UI->dock_TreeView, [this](){
-					const auto path = editor_UI->operatorArchiveIndex->currentIndex().data(UITree::PathRole).value<JsonIO::JsonPath>();
+					QModelIndex currentIndex = editor_UI->operatorArchiveIndex->currentIndex();
+					QModelIndex shiftedIndex;
+					
+					// currentIndex 不能保证在使用后还是有效的，但是我们可以先把一定有效（相对）的父级索引先保存起来
+					const auto path = currentIndex.data(UITree::PathRole).value<JsonIO::JsonPath>();
+					if (path.last().type == JsonIO::PathType::index){
+						shiftedIndex = currentIndex.parent();
+					}else{
+						shiftedIndex = currentIndex;
+					}
+					
 					UITree::addNewArrayItem(Doc, configDoc, path);
-					// 这里是增量更新函数，但是目前还没写
+					UITree::updateModel(editor_Model, currentIndex, Doc, configDoc);
+					shiftedIndex = editor_Model->index(editor_Model->rowCount(shiftedIndex)-1, 0, shiftedIndex);
+					editor_UI->operatorArchiveIndex->setCurrentIndex(shiftedIndex);
+					editor_UI->operatorArchiveIndex->expand(shiftedIndex);
+				}
+			);
+
+			// 删除条目 并增量更新树状视图
+	connect(editor_UI->deleteButton, &QPushButton::clicked, 
+			editor_UI->dock_TreeView, [this](){
+					QModelIndex currentIndex = editor_UI->operatorArchiveIndex->currentIndex();
+					QModelIndex shiftedIndex;
+					
+					// currentIndex 不能保证在使用后还是有效的，但是我们可以先把一定有效（相对）的父级索引先保存起来
+					const auto path = currentIndex.data(UITree::PathRole).value<JsonIO::JsonPath>();
+					if (path.last().type == JsonIO::PathType::index){
+						shiftedIndex = currentIndex.parent();
+					}else{
+						shiftedIndex = currentIndex;
+					}
+					
+					UITree::removeArrayItem(Doc, path);
+     
+					//不使用 currentIndex ，此时 currentIndex 已经无效了
+					UITree::updateModel(editor_Model, shiftedIndex, Doc, configDoc); 
+					editor_UI->operatorArchiveIndex->setCurrentIndex(shiftedIndex);
+					editor_UI->operatorArchiveIndex->expand(shiftedIndex);
 				}
 			);
 	
@@ -179,6 +216,8 @@ void XG_OperatorEditor::init_Model()
 
 
 
+
+
 // 显式地设置一下视图属性，注意：并不需要在意顺序
 void XG_OperatorEditor::init_TreeViewProperty()
 {
@@ -194,6 +233,15 @@ void XG_OperatorEditor::init_TreeViewProperty()
 	editor_UI->operatorArchiveIndex->setAutoExpandDelay(1000);
 	editor_UI->operatorArchiveIndex->setHeaderHidden(true);
 }
+
+// 显式设置一下UI属性
+void XG_OperatorEditor::init_UIProperty()
+{
+	editor_UI->mainToolBar->addAction(editor_UI->act_openFile);
+	editor_UI->mainToolBar->addAction(editor_UI->act_saveFile);
+	editor_UI->mainToolBar->addAction(editor_UI->act_export);
+}
+
 
 
 void XG_OperatorEditor::exportProxy()
@@ -269,35 +317,39 @@ void XG_OperatorEditor::loadProxy()
 
 void XG_OperatorEditor::setButtonPropertyProxy(const QModelIndex& index)
 {
-	 if (!index.isValid()){
-	  return ;
+	// 无效索引可以当做一个手动关闭器
+	if (!index.isValid()){
+		this->editor_UI->createNewButton->setDisabled(true);
+		this->editor_UI->deleteButton->setDisabled(true);
+		return ;
 	}
-	 if (!configDoc.statu()){
-	  this->editor_UI->createNewButton->setToolTip(tr("当前尚未打开配置文件"));
-	  this->editor_UI->deleteButton->setToolTip(tr("当前尚未打开配置文件"));
-	  this->editor_UI->createNewButton->setDisabled(true);
-	  this->editor_UI->deleteButton->setDisabled(true);
-	  return ;
+	if (!configDoc.statu()){
+		this->editor_UI->createNewButton->setToolTip(tr("当前尚未打开配置文件"));
+		this->editor_UI->deleteButton->setToolTip(tr("当前尚未打开配置文件"));
+		this->editor_UI->createNewButton->setDisabled(true);
+		this->editor_UI->deleteButton->setDisabled(true);
+		return ;
 	}
-	 const JsonIO::JsonPath& path = index.data(UITree::PathRole).value<JsonIO::JsonPath>();
+	const JsonIO::JsonPath& path = index.data(UITree::PathRole).value<JsonIO::JsonPath>();
 
-	 if (!UITree::containsNewArrayItem(Doc, configDoc, path)){
-	  this->editor_UI->createNewButton->setDisabled(true);
-	  this->editor_UI->deleteButton->setDisabled(true);
-	  this->editor_UI->createNewButton->setToolTip(tr("当前未从配置文件中找到到对应的 newValue "));
-	  this->editor_UI->deleteButton->setToolTip(tr("当前未从配置文件中找到到对应的 newValue"));
-	  this->editor_UI->deleteButton->setWhatsThis(tr("当前未从配置文件中找到到对应的 newValue，\n为保护文档安全，禁用了删除，\n您可以在配置中的\"newValues\" 进行增删模板新条目"));
+	if (!UITree::containsNewArrayItem(Doc, configDoc, path)){
+		this->editor_UI->createNewButton->setDisabled(true);
+		this->editor_UI->deleteButton->setDisabled(true);
+		this->editor_UI->createNewButton->setToolTip(tr("当前未从配置文件中找到到对应的 newValue "));
+		this->editor_UI->deleteButton->setToolTip(tr("当前未从配置文件中找到到对应的 newValue"));
+		this->editor_UI->deleteButton->setWhatsThis(tr("当前未从配置文件中找到到对应的 newValue，\n为保护文档安全，禁用了删除，\n您可以在配置中的\"newValues\" 进行增删模板新条目或直接操作Json文件"));
 	}else{
-	 this->editor_UI->createNewButton->setDisabled(false);
-	 this->editor_UI->deleteButton->setDisabled(false);
-	 this->editor_UI->createNewButton->setToolTip(tr("创建一个新的条目"));
-	 this->editor_UI->deleteButton->setToolTip(tr("删除该条目"));
-   }
-
-   // 删除要单独判断，只有数组元素才能进删除，不管是否有模板新量？
-   // 我认为大肥鱼的这个选择不正确，既然没有模板新量，那么最好一块把删除禁止。
-   // 啊你说不是有撤销吗？去你妈的！鬼知道会出什么意外
-   // 保护文档安全，所以设计只有有模板新建才能允许删除
+		this->editor_UI->createNewButton->setDisabled(false);
+		this->editor_UI->createNewButton->setToolTip(tr("创建一个新的条目"));
+		
+		if (path.last().type == JsonIO::PathType::key){
+			this->editor_UI->deleteButton->setDisabled(true); 
+			this->editor_UI->deleteButton->setToolTip(tr("该条目是数组条目根，不可删除"));
+		}else{
+			this->editor_UI->deleteButton->setDisabled(false);
+			this->editor_UI->deleteButton->setToolTip(tr("删除该条目"));
+		}
+	}
 }
 
 
