@@ -1,4 +1,5 @@
 #include "xg-operatoreditor.hpp"
+// SPDX-License-Identifier: GPL-3.0-only
 
 #include "ui_xg-operatoreditor.h"
 #include "ui_XGOE_AboutMe.h"
@@ -7,6 +8,7 @@
 
 #include <QStandardItemModel>
 #include <QMessageBox>
+#include <QShortcut>
 
 // 构造函数
 XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
@@ -47,9 +49,6 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 		editor_UI->act_openFile, &QAction::triggered, 
 		this, &XG_OperatorEditor::loadProxy);
 	
-	// 不中嘞，导出的逻辑还是和保存不太一样的，导出要先确定现在已经打开了文件、构造新类、进行工厂转换、最后保存，
-	// 如果只是“另存到”，那就和保存逻辑一样
-	// QFileDialog 中有很多可选参数，值得学习一番
 	connect(
 		editor_UI->act_export, &QAction::triggered, 
 		this, &XG_OperatorEditor::exportProxy );
@@ -89,6 +88,10 @@ XG_OperatorEditor::XG_OperatorEditor(QWidget *parent)
 					editor_UI->operatorArchiveIndex->expand(shiftedIndex);
 				}
 			);
+			// 将新增按钮和快捷键绑定起来
+	QShortcut* keybinding_toCreateNewButton = new QShortcut(QKeySequence("Ctrl+Shift+N"), this);
+	connect(keybinding_toCreateNewButton,&QShortcut::activated, 
+			editor_UI->createNewButton, &QPushButton::click);
 
 			// 删除条目 并增量更新树状视图
 	connect(editor_UI->deleteButton, &QPushButton::clicked, 
@@ -300,10 +303,16 @@ void XG_OperatorEditor::loadProxy()
 	}else{
 		editor_UI->statusBar->showMessage(tr("文档加载失败，状态码 %1 : %2")
 											.arg(int(responseCode)).arg(JsonIO::response_cast(responseCode)), 3000);
+		return ;
 	}
-	 
+	
 	configDoc = JsonIO::findConfig(Doc);
 	Doc.refresh();
+	
+	if (const int rowCount = editor_Model->invisibleRootItem()->rowCount();rowCount>0 ){
+		editor_Model->invisibleRootItem()->removeRows(0, rowCount);
+	}
+	
 	EditAreaUI::clear(editor_UI->mainEditorView->widget());
 	
 	editor_UI->createNewButton->setDisabled(true);
@@ -323,6 +332,7 @@ void XG_OperatorEditor::setButtonPropertyProxy(const QModelIndex& index)
 		this->editor_UI->deleteButton->setDisabled(true);
 		return ;
 	}
+	
 	if (!configDoc.statu()){
 		this->editor_UI->createNewButton->setToolTip(tr("当前尚未打开配置文件"));
 		this->editor_UI->deleteButton->setToolTip(tr("当前尚未打开配置文件"));

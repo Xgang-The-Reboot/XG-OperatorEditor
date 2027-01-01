@@ -42,7 +42,30 @@
                 "order" : 5,
                 "editType" : "QCheckBox",
                 "translation" : "QCheckBox"
+            },
+            "title" : {
+                "order" : 0,
+                "editType" : "QLineEdit",
+                "translation" : "标题"
+            },
+            "text" : {
+                "order" : 1,
+                "editType" : "QPlainTextEdit",
+                "translation" : "正文"
             }
+        },
+        "data/ExampleCollection" : {
+            ".self" :{
+                "order" : 6,
+                "editType" : "Indirect",
+                "translation" : "示例数组"
+            }
+        }
+    },
+    "newValues" : {
+        "data/ExampleCollection" : {
+            "title" : "这是一个新的数组元素",
+            "text" : "这是新数组元素的正文"
         }
     }
 }

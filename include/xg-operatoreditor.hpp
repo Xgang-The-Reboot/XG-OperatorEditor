@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+
 #ifndef XG_OPERATOREDITOR_H
 #define XG_OPERATOREDITOR_H
 

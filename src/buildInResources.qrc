@@ -2,6 +2,7 @@
   <qresource prefix="template_AK">
     <file>Resources/ExampleOperator.json</file>
     <file>Resources/config/config_ARKNIGHTS.json</file>
+    <file>Resources/config/config_WIDGET_DISPLAY.json</file>
   </qresource>
   <qresource prefix="General">
     <file>Resources/Logo.svg</file>

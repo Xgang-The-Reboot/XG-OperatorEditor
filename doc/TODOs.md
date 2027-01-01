@@ -108,6 +108,7 @@
 			- [x] 进行树状视图更新
 		- [x] 从内存 保存文档 到硬盘
 		- [x] 脏标记，用于告知用户文档被修改，可以让 Docs 类增持一份 `bool isModified`，一旦内存被修改直接触发 `docModified` 信号 且只能被 `saveTo` 再调整到 `true`
+		- [ ] 新建文件
 
 	- [ ] UI 打磨
 		- [x] 撰写协议模板文件，其定位是将 [模板路径/iP](../include/LogicParts/jsonUtils/templateConstPath_ARKNIGHTS.hpp) 和 [游戏内枚举量](../include/LogicParts/templates.hpp) 给分离开，方便成一个体系
@@ -162,117 +163,73 @@
 
 	- [ ] 多语言支持（已经把所有的硬编码文案用 `translate` 标记）
 
-	看 [这个网页](https://develop.kde.org/docs/apps/kate/plugin) 取得的灵感。
-
-	我可以让主类持有一个 `QString Language` ，在 `traslate` 函数中加一个 `const QString& language` 参数，然后进行字符串拼接并到配置文件中严格匹配
-
-	至于其他硬编码的文案，我预计选择使用 Qt 的 `.qm` 方案，但这是很靠后的事情了
 	
 # 临时设计栈
 
 给标题加一个 *栈* 是因为性质上很像，临时使用，用完就跑
 
-## 增删条目
+> 重要假设：设计阶段的函数可以轻松地任意获取所有所需要的量并正确无误地使用
 
-然后是增删条目后树视图的变化，直接用 `resetModel()` 效果肯定不行，因为其设计就是*全删掉后重建这一个行为*，这会导致内存的重新分配，所以无论如何都不可能拿到指向原来位置的索引。也就是无法在新建条目的时候还能保证光标指在原来位置。
+## 文档的新建
 
-所以我们需要 *增量更新* ，目前已知主类的 `Model` 是一个可以变动的 *UI* 元素，因此我们只需要再进行增删之后直接操作对应的索引就行了。
+文档新建需要解决从哪个模板新建的问题，内建一个方舟模板，后续允许用户编写自己的模板并放到配置目录。
 
-看看整个操作链
+因此本质上仍然是**文档的加载**，只不过加载的是从配置目录中已经配置好的文档-配置对。
+
+假设用户能获取或者维护了一个完整的文档-配置对，那么只需要按照文件加载的逻辑进行 *加载文档->寻找配置->进行匹配->显示* 。
+
+两者的分工是：
+
+|模板文档|配置|
+|:---:|:---:|
+|决定有什么内容，内容是如何组织的|决定内容应该如何显示出来，<br>赋予编辑器增删条目的能力|
+
+没有模板文档，配置不起作用；没有配置，文档的编辑体验会大幅下降
+
+所以逻辑应该是
+
+去配置目录里查询看看是否有完整的 *模板文档-配置文件对* ，该行为不仅仅检查文件名，还会打开文档执行 `findConfig`，因为总有神人用户
 
 ```text
-用户操作视图，并发出增删某一索引项的指令
-检查该索引对应的 Json 类型（通过路径）
-如果是 键
-{
-	禁止操作
-}
-成功操作
-刷新路径表
-进行部分重建
+
+当 主类 新建文件动作 被触发之后
+遍历 模板文档目录中 的 所有文件名 用 const & fileName
+	将 fileName 复制到 configName
+	configName 从头去除 "template_" 
+	configName 从头补上 "config_"
+	
+	
+	如果 (搜索 配置目录中 的 configName 到 it 后发现 it == constEnd() ) 	//带初始化的 if 语法
+		continue;
+	
+	打开 JsonIO::Docs(fileName) 到 templateDoc
+	拉取 templateDoc 中的 Template_Type 和 Schema_Version_Doc
+	打开 JsonIO::Docs(configName) 到 matchedConfig
+	拉取 matchedConfig 中的 Type_Match 和 Shcema_Version_Config
+	
+	如果 两者 有任何一个 不匹配
+		continue;
+	
+	拉取 templateDoc 中的 Name 到 templateName
+	新建条目 (显示：templateName, 数据：模板文档目录 % '/' % fileName 数据角色：filePathRole) 到 fileListModel->invisibleRootItem() 
+
+向 对话框(打开文件) 中的 列表视图 挂 fileListModel
+
+连接 filListModel 中的 条目 被双击之后 到 从模板打开文档（注意槽函数可以是 lambda 所以这里只说了个大概）
 ```
 
-部分重建可以这样设计，事实上由于数组增删容易牵一发而动全身，所以进行局部整体重建已经是在性能和易用上做到的最佳平衡了
+这里又引出来一个小的 Model，但是这可比树视图简单太多了
 
-我的性能目的是 *超越 Electron* 而不是 *极致*，所以为了这点易用性，牺牲这些性能为我认为相对值当
+- 路径本身就是数据，而且还是 Qt 自有支持的 `QString`
+- 该列表是一维的，直接避免了递归
+- 类型唯一，只有 `QString`
 
-```cpp
-updateTree(const QModelIndex& index){
-	if (!index.isValid()){
-		return;
-	}
-	拿取路径并判断是下标还是键
-	下标
-		使用 index.parent() -> 父节点作为要部分重建的容器>|
-	键									              |
-		使用 index -> 本身就是要重建的容器      -------->|
-	赋值给 parentIndex <------------------------------|
-	从 parentIndex 中拿取路径 parentPath
-	if (!parentIndex.isValid()){
-		return;
-	}
-	将 pI 和 pP 一起交给 重建辅助函数进行重建
-}
-```
+因此直接删除条目也不需要重建模型，并且本来就是打开就扫描，模型是一次性的
 
-然后是重建辅助函数，参数拟定为 刚才拿到的 `pI` 和 `pP`，还有一个需要用来重建的模型 `model` ，假设我能保证 `pI` 能准确无误地对应到 `model`（不这样假设我的脑子就要爆了）
+## 多语言支持
 
-意识到 parentIndex 始终有效，在删除完内容的时候就让索引指到父节点，增加完内容就转到新添加的条目，两者各有理由：
+看 [这个网页](https://develop.kde.org/docs/apps/kate/plugin) 取得的灵感。
 
-- 删除为了保证没有误操作（在目前没有撤销功能的时候尤其重要），立即切换到不能被删除的父节点
-- 增加的时候用户大概率是需要编辑那个节点的，所以立即跳转过去
+我可以让主类持有一个 `QString Language` ，在 `traslate` 函数中加一个 `const QString& language` 参数，然后进行字符串拼接并到配置文件中严格匹配
 
-相比 makeModel 来说，该函数…… **TMD一点也不简单**
-
-- 需要递归
-- 也需要进行翻译
-
-原因很简单，我的模板里 *精英化* 这个条目，它是这样的
-
-```json
-"Promotion" : 			< ------------- 这是一个数组，包含多个对象
-[
-	{
-		"title" : "",
-		"text" : "",
-		"materials" :		< ----------- 这是一个数组，被套在一个数组里的对象里,包含多个对象 
-		[
-			{
-				"name" : "",
-				"need" : ""
-			}
-		]
-	}
-]
-
-```
-
-整个文档中**只有**这一个，逼着我必须将设计完善好，不能偷懒。因为这是整个文档中 Json 结构最完整的一个单元
-
-```cpp
-updateModel(const QModelIndex& parentIndex,const JsonIO::JsonPath& parentPath,auto& model){
-	按照索引从 model 拿取父节点条目 parentItem
-	对 parentItem 的孩子进行清除
-可以:
-	{
-	根据 parentPath 拿取哈希表 hashTable
-	从哈希表提取 childPath_s 
-	对 childPath_s 进行 按照下标 的 stable_sort
-	让 childPath 在 childPath_s 中 遍历
-		给 parentItem 添加孩子，并设置标题为 titleOf(Doc.get(parentPath).value,config,parentPath) //三个变量一个都不能省
-	完事！
-	}
-或者:
-	{
-	直接使用 makeModel 复用递归逻辑
-	}
-}
-```
-
-~~很容易就能发现，`updateModel` 函数只需要用到一个从主类里来的量，那就是 `index` ，也不需要 原始 `model`，因为 `index` 全程 *const* ，安安稳稳躺在原来的 model 中，永远可以指向一个存在的节点~~
-
-有问题，index 自身并不能承担增删操作，所以必须要 model ，并使用 `model.itemFromIndex(idx)` 来拿取条目指针
-
-一个关键点是： *所有的函数其实从一开始就具备部分重建的能力，因为在Json结构中， 整体 其实只是不能再追溯的 部分*
-
-现在保存已经做好了，踩到的坑是：语义的不明确导致约定失效，最终导致了 makeModel 时 的严重行为异常
+至于其他硬编码的文案，我预计选择使用 Qt 的 `.qm` 方案，但这是很靠后的事情了

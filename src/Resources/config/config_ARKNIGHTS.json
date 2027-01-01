@@ -1,10 +1,9 @@
 {
     ".declaration": {
-        "isFor_XG-editor" : true,
         "Name": "程序配置_明日方舟",
-        "Template_Type": "CONFIG",
+        "Schema_Version": 2,
         "Type_Match": "ARKNIGHTS",
-        "Schema_Version": 2
+        "isFor_XG-editor": true
     },
     "anchors": {
         ".charaName": [
@@ -62,6 +61,11 @@
             }
         },
         "Operator": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "干员总览"
+            },
             "Base_Skills": {
                 "editType": "Indirect",
                 "order": 3,
@@ -97,39 +101,22 @@
                 "order": 2,
                 "translation": "技能"
             },
+            "Stronghold_Protocol": {
+                "editType": "Indirect",
+                "order": 8,
+                "translation": "卫戍协议"
+            },
             "Talent": {
                 "editType": "Indirect",
                 "order": 1,
                 "translation": "天赋"
-            },
-            "Stronghold_Protocol" : {
-                "editType" : "Indirect",
-                "order" : 8,
-                "translation" : "卫戍协议"
-            },
-            ".self": {
-                "editType": "Indirect",
-                "order": 2147483647,
-                "translation": "干员总览"
-            }
-        },
-        "Operator/Stronghold_Protocol" : {
-            ".self" : {
-                "editType" : "Indirect",
-                "order" : 2147483647,
-                "translation" : "卫戍协议"
-            },
-            "Alliances" : {
-                "editType" : "Indirect",
-                "order" : 0,
-                "translation" : "盟约归属及其效果"
             }
         },
         "Operator/Basic": {
-            "Stats" : {
-                "editType" : "Indirect",
-                "order" : 0,
-                "translation" : "数值"
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "基础信息"
             },
             "Code": {
                 "editType": "Indirect",
@@ -151,94 +138,22 @@
                 "order": 1,
                 "translation": "基础标量"
             },
-            ".self": {
+            "Stats": {
                 "editType": "Indirect",
-                "order": 2147483647,
-                "translation": "基础信息"
-            }
-        },
-        "Operator/Basic/Stats" : {
-            "Star": {
-                "editType": "QSpinBox",
                 "order": 0,
-                "translation": "星级"
-            },
-            "Class": {
-                "editType": "QLineEdit",
-                "order": 1,
-                "translation": "职业"
-            },
-            "Branch": {
-                "editType": "QLineEdit",
-                "order": 2,
-                "translation": "分支"
-            },
-            "Branch_Description" :{
-                "editType" :"QPlainTextEdit",
-                "order" : 3,
-                "translation" : "分支说明"
-            },
-            "HP" : {
-                "editType" : "QSpinBox",
-                "order" : 4,
-                "translation" : "生命值上限"
-            },
-            "ATK" : {
-                "editType" : "QSpinBox",
-                "order" : 5,
-                "translation" : "攻击力"
-            },
-            "DEF" : {
-                "editType" : "QSpinBox",
-                "order" : 6,
-                "translation" : "防御力"
-            },
-            "RES" : {
-                "editType" : "QSpinBox",
-                "order" : 7,
-                "translation" : "法术抗性"
-            },
-            "Redeployment_Time" : {
-                "editType" : "QSpinBox" ,
-                "order" : 8,
-                "translation" : "再部署冷却"
-            },
-            "DP_Cost" : {
-                "editType" : "QSpinBox",
-                "order" : 9,
-                "translation" : "再部署费用"
-            },
-            "Block" : {
-                "editType" : "QSpinBox",
-                "order" : 10,
-                "translation" : "阻挡数"
-            },
-            "Attack_Interval" : {
-                "editType" : "QDoubleSpinBox",
-                "order" : 11,
-                "translation" : "攻击间隔（秒）"
-            },
-            "Tags" : {
-                "editType" : "QLineEdit",
-                "order" : 11,
-                "translation" : "标签"
-            },
-            ".self" : {
-                "editType" : "Indirect",
-                "order" :2147483647,
-                "translation" : "数值"
+                "translation": "数值"
             }
         },
         "Operator/Basic/Code": {
-            "Chinese_Simplified": {
-                "editType": "QLineEdit",
-                "order": 2147483647,
-                "translation": "中文"
-            },
             ".self": {
                 "editType": "Indirect",
                 "order": 2,
                 "translation": "代号"
+            },
+            "Chinese_Simplified": {
+                "editType": "QLineEdit",
+                "order": 2147483647,
+                "translation": "中文"
             },
             "English": {
                 "editType": "QLineEdit",
@@ -267,6 +182,11 @@
             }
         },
         "Operator/Basic/Date_of_Birth": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "出生日期"
+            },
             "Day": {
                 "editType": "QSpinBox",
                 "order": 2,
@@ -281,14 +201,14 @@
                 "editType": "QSpinBox",
                 "order": 0,
                 "translation": "年"
-            },
-            ".self": {
-                "editType": "Indirect",
-                "order": 2147483647,
-                "translation": "出生日期"
             }
         },
         "Operator/Basic/Name": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 1,
+                "translation": "真名"
+            },
             "Chinese_Simplified": {
                 "editType": "QLineEdit",
                 "order": 2147483647,
@@ -309,11 +229,6 @@
                 "order": 2147483647,
                 "translation": "韩文"
             },
-            ".self": {
-                "editType": "Indirect",
-                "order": 1,
-                "translation": "真名"
-            },
             "Russian": {
                 "editType": "QLineEdit",
                 "order": 2147483647,
@@ -326,6 +241,11 @@
             }
         },
         "Operator/Basic/Scalars": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "基础标量"
+            },
             "Belong_To": {
                 "editType": "QLineEdit",
                 "order": 5,
@@ -365,14 +285,86 @@
                 "editType": "QLineEdit",
                 "order": 6,
                 "translation": "种族"
-            },
+            }
+        },
+        "Operator/Basic/Stats": {
             ".self": {
                 "editType": "Indirect",
                 "order": 2147483647,
-                "translation": "基础标量"
+                "translation": "数值"
+            },
+            "ATK": {
+                "editType": "QSpinBox",
+                "order": 5,
+                "translation": "攻击力"
+            },
+            "Attack_Interval": {
+                "editType": "QDoubleSpinBox",
+                "order": 11,
+                "translation": "攻击间隔（秒）"
+            },
+            "Block": {
+                "editType": "QSpinBox",
+                "order": 10,
+                "translation": "阻挡数"
+            },
+            "Branch": {
+                "editType": "QLineEdit",
+                "order": 2,
+                "translation": "分支"
+            },
+            "Branch_Description": {
+                "editType": "QPlainTextEdit",
+                "order": 3,
+                "translation": "分支说明"
+            },
+            "Class": {
+                "editType": "QLineEdit",
+                "order": 1,
+                "translation": "职业"
+            },
+            "DEF": {
+                "editType": "QSpinBox",
+                "order": 6,
+                "translation": "防御力"
+            },
+            "DP_Cost": {
+                "editType": "QSpinBox",
+                "order": 9,
+                "translation": "再部署费用"
+            },
+            "HP": {
+                "editType": "QSpinBox",
+                "order": 4,
+                "translation": "生命值上限"
+            },
+            "RES": {
+                "editType": "QSpinBox",
+                "order": 7,
+                "translation": "法术抗性"
+            },
+            "Redeployment_Time": {
+                "editType": "QSpinBox",
+                "order": 8,
+                "translation": "再部署冷却"
+            },
+            "Star": {
+                "editType": "QSpinBox",
+                "order": 0,
+                "translation": "星级"
+            },
+            "Tags": {
+                "editType": "QLineEdit",
+                "order": 11,
+                "translation": "标签"
             }
         },
         "Operator/File": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "档案"
+            },
             "Clinical_Analysis_AND_Physical_Exam": {
                 "editType": "Indirect",
                 "order": 0,
@@ -392,14 +384,14 @@
                 "editType": "Indirect",
                 "order": 3,
                 "translation": "逸闻"
-            },
-            ".self": {
-                "editType": "Indirect",
-                "order": 2147483647,
-                "translation": "档案"
             }
         },
         "Operator/File/Clinical_Analysis_AND_Physical_Exam": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "基础健康检查"
+            },
             "Blood_Originium_Crystal_Density": {
                 "editType": "QDoubleSpinBox",
                 "order": 3,
@@ -455,14 +447,14 @@
                 "enum": "PhysicalExam",
                 "order": 7,
                 "translation": "战术规划"
-            },
-            ".self": {
-                "editType": "Indirect",
-                "order": 2147483647,
-                "translation": "基础健康检查"
             }
         },
         "Operator/File/Story": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "履历"
+            },
             "Main": {
                 "editType": "Indirect",
                 "order": 0,
@@ -472,23 +464,18 @@
                 "editType": "Indirect",
                 "order": 1,
                 "translation": "干员密录"
-            },
-            ".self": {
-                "editType": "Indirect",
-                "order": 2147483647,
-                "translation": "履历"
             }
         },
         "Operator/Promotion": {
-            "materials": {
-                "editType": "Indirect",
-                "order": 2,
-                "translation": "需求材料"
-            },
             ".self": {
                 "editType": "Indirect",
                 "order": 2147483647,
                 "translation": "晋升"
+            },
+            "materials": {
+                "editType": "Indirect",
+                "order": 2,
+                "translation": "需求材料"
             },
             "text": {
                 "editType": "QPlainTextEdit",
@@ -500,64 +487,75 @@
                 "order": 0,
                 "translation": "条目标题"
             }
+        },
+        "Operator/Stronghold_Protocol": {
+            ".self": {
+                "editType": "Indirect",
+                "order": 2147483647,
+                "translation": "卫戍协议"
+            },
+            "Alliances": {
+                "editType": "Indirect",
+                "order": 0,
+                "translation": "盟约归属及其效果"
+            }
         }
     },
-    "newValues" : {
-        "Operator/File/Story/Main" : {
-            "title" : "新档案",
-            "text" : ""
+    "newValues": {
+        "Operator/Base_Skills": {
+            "text": "",
+            "title": "新基建技能"
         },
-        "Operator/File/Story/Operator_Record" : {
-            "title" : "新密录",
-            "text" : ""
+        "Operator/File/Dialogue": {
+            "text": "",
+            "title": "新语音"
         },
-        "Operator/File/Dialogue" : {
-            "title" : "新语音",
-            "text" : ""
+        "Operator/File/Story/Main": {
+            "text": "",
+            "title": "新档案"
         },
-        "Operator/File/Trivia" : {
-            "title" : "新逸闻",
-            "text" : ""
+        "Operator/File/Story/Operator_Record": {
+            "text": "",
+            "title": "新密录"
         },
-        "Operator/Stronghold_Protocol/Alliances" : {
-            "name" : "新盟约效果",
-            "text" : ""
+        "Operator/File/Trivia": {
+            "text": "",
+            "title": "新逸闻"
         },
-        "Operator/Skill" : {
-            "title" : "新技能",
-            "text" : ""
+        "Operator/Operator_Modules": {
+            "story": "",
+            "text": "",
+            "title": "新模组"
         },
-        "Operator/Base_Skills" : {
-            "title" : "新基建技能",
-            "text" : ""
+        "Operator/Potential": {
+            "text": "",
+            "title": "新潜能提升"
         },
-        "Operator/Talent" : {
-            "title" : "新天赋",
-            "text" : ""
-        },
-        "Operator/Promotion" :{
-            "title" : "新晋升",
-            "text" : "",
-            "materials" : 
-            [
+        "Operator/Promotion": {
+            "materials": [
                 {
-                    "name" : "",
-                    "need" : 0
+                    "name": "晋升材料",
+                    "need": 0
                 }
-            ]
+            ],
+            "text": "",
+            "title": "新晋升"
         },
-        "Operator/Promotion/materials" : {
-            "name" : "新晋升材料",
-            "need" : 0
+        "Operator/Promotion/materials": {
+            "name": "新晋升材料",
+            "need": 0
         },
-        "Operator/Operator_Modules" : {
-            "title" : "新模组",
-            "text" : "",
-            "story" : ""
+        "Operator/Skill": {
+            "text": "",
+            "title": "新技能"
         },
-        "Operator/Potential" : {
-            "title" : "新潜能提升",
-            "text" : ""
+        "Operator/Stronghold_Protocol/Alliances": {
+            "name": "新盟约效果",
+            "text": ""
+        },
+        "Operator/Talent": {
+            "text": "",
+            "title": "新天赋"
         }
     }
 }

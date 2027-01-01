@@ -1,3 +1,5 @@
+// SPDX-License-Identifier: GPL-3.0-only
+
 #include "LogicParts/jsonUtils/jsonio.hpp"
 
 #include <QFile>
@@ -710,7 +712,7 @@ JsonIO::Docs JsonIO::findConfig(Docs src_Document, Responses* responseCode)
 	
 	if (requestResult.responseCode == Responses::OK){
 		type = requestResult.value.toString();
-		 configFilePath = configPrefix + type + configSuffix;
+		 configFilePath = configPrefix % type % configSuffix;
 		 if (responseCode){
 			*responseCode = Responses::OK;
 		}
@@ -722,7 +724,7 @@ JsonIO::Docs JsonIO::findConfig(Docs src_Document, Responses* responseCode)
 		return result;
 	}
 	
-	result.setRoot(QStringLiteral(":template_AK/Resources/config/") + configFilePath);
+	result.setRoot(QStringLiteral(":template_AK/Resources/config/") % configFilePath);
 	requestResult = result.get( {PathNode::fromKey(".declaration"), PathNode::fromKey("Type_Match")} );
 	
 	// 现在已经打开配置文档了，接下来检查元数据是否匹配

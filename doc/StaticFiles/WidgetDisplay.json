@@ -1,17 +1,25 @@
 {
-    ".declaration" : {
-        "isFor_XG-editor" : true,
-        "Schema_Version" : 2,
-        "Template_Type" : "WIDGET_DISPLAY"
+    ".declaration": {
+        "Schema_Version": 2,
+        "Template_Type": "WIDGET_DISPLAY",
+        "isFor_XG-editor": true
     },
-    "data":{
-        "QLineEdit" : "这是单行编辑",
-        "QTextEdit && QPlainTextEdit" : "这是多行编辑\n为保证文档安全，统一使用 QPlainTextEdit",
-        "QSpinBox" : 325,
-        "QDoubleSpinBox" : 799,
-        "QComboBox" : 1,
-        "QCheckBox" : true,
-        "Indirect" : "间接编辑，通常表示这是一个容器，相当于占位",
-        "Auto" : "您不应该填写这个，这样做将会导致默认回退，相当于未定义"
+    "data": {
+        "Auto": "您不应该填写这个，这样做将会导致默认回退，相当于未定义",
+        "ExampleCollection": [
+        ],
+        "Indirect": "间接编辑，通常表示这是一个容器，相当于占位",
+        "QCheckBox": true,
+        "QComboBox": 1,
+        "QDoubleSpinBox": 799,
+        "QLineEdit": "这是单行编辑",
+        "QSpinBox": 325,
+        "QTextEdit && QPlainTextEdit": "这是多行编辑\n为保证文档安全，统一使用 QPlainTextEdit",
+        "Unregistered Item": [
+            {
+                "story": "",
+                "title": "这是一个还没有在配置文档中注册的数组"
+            }
+        ]
     }
 }
