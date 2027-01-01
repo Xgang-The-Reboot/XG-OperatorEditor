@@ -20,7 +20,7 @@
 
 整体是边学习边编写，所以石山代码可能会比较多，当然，学的也会很多，请见 [本笔记](LocalNotes.md#本文件的目的)
 
-目前已经完成了基础文件读取和保存、对已有的条目进行修改（除了下拉框，那个比较特殊，后续再做~~(懒癌发作)~~），但是还未做新条目的增删。
+目前已经完成了文件的打开和数组元素条目的增删
 
 
 ## 项目特色
@@ -52,6 +52,7 @@
 
 注：带有 "*" 通配符的指代所有相关文件
 -----------------------
+
 .XG-OperatorEditor(Root)
 |- .gitignore	(git 忽略目录)
 |- CMakeLists.txt
@@ -60,6 +61,10 @@
 |doc/	(各种文档)
 |   |- TODOs.md 	(待办事项)
 |   |- TemplateCreatingGuide.md (模板-配置 文件对编写指南)
+|Notes/  (笔记，准备用于整理 LocalNotes.md )
+|   |Qt/  
+|   |STL/
+|   |- README.md 	(笔记索引)
 |
 |include/	(存放所有头文件)
 |   |LogicParts/	(逻辑模块)
@@ -69,6 +74,7 @@
 |   |   |- editArea_UI.hpp 	(对编辑区进行处理)
 |   |   |- templates.hpp 	(涉及到模板的部分都放在这里)
 |   |- xg-operatoreditor.hpp 	(项目主类)
+|   |- XGOE_AboutMe.hpp  (项目“关于我”页面)
 |
 |[[src]]/	(项目源码文件)
 |   |LogicParts_src/* 	(该目录所有文件均是对头文件的实现)
@@ -76,7 +82,8 @@
 |   |- buildInResources.qrc		(资源管理文件)
 |   |- CMakeLists.txt
 |   |- mian.cpp 	(主函数)
-|   |- xg-operatoreditor.cpp	 (对相应头文件的实现)
+|   |- xg-operatoreditor.cpp	 (对相应头文件的实现)  
+|   |- XGOE_AboutMe.cpp 	(对相应头文件的实现)
 |   |- *.ui	 (编辑器主 UI 请使用 Qt Widget Designer 打开)
 |
 ```

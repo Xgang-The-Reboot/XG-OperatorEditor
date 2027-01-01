@@ -66,6 +66,10 @@
         "data/ExampleCollection" : {
             "title" : "这是一个新的数组元素",
             "text" : "这是新数组元素的正文"
+        },
+        "data/Unregistered Item" : {
+            "title" : "现在它被注册了",
+            "text" : "您就可以正常编辑它了"
         }
     }
 }
